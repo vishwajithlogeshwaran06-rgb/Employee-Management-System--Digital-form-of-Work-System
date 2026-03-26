@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Employee Summary</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="style2.css">
+    <script src="navigation.js"></script>
+</head>
+<body>
+    <div class="container">
+        <h2><i class="fas fa-users"></i> All Employee Summary</h2>
+        <div class="search-bar">
+            <input type="text" id="searchInput" placeholder="Search employees...">
+            <i class="fas fa-search"></i>
+        </div>
+        <table id="empTable" class="fade-in">
+            <thead>
+                <tr>
+                    <th data-sort="id"><i class="fas fa-id-badge"></i> ID <i class="fas fa-sort"></i></th>
+                    <th data-sort="name"><i class="fas fa-user"></i> Name <i class="fas fa-sort"></i></th>
+                    <th data-sort="designation"><i class="fas fa-briefcase"></i> Designation <i class="fas fa-sort"></i></th>
+                    <th data-sort="mobile"><i class="fas fa-phone"></i> Mobile <i class="fas fa-sort"></i></th>
+                    <th data-sort="totalSalary"><i class="fas fa-money-bill-wave"></i> Total Salary <i class="fas fa-sort"></i></th>
+                    <th><i class="fas fa-cogs"></i> Actions</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+        <button onclick="window.location.href='add_emp.html'" class="btn-primary"><i class="fas fa-plus"></i> Add New Employee</button>
+        <button id="themeToggle" class="btn-secondary"><i class="fas fa-moon"></i> Toggle Theme</button>
+    </div>
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <p id="modalText"></p>
+            <button id="confirmBtn" class="btn-danger">Confirm</button>
+            <button id="cancelBtn" class="btn-secondary">Cancel</button>
+        </div>
+    </div>
+    <script src="script2.js"></script>
+</body>
+</html>

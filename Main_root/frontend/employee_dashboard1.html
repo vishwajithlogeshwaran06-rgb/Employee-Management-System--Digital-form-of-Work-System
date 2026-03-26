@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Employee Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+<script src="navigation.js"></script>
+
+<style>
+body{
+    margin:0;
+    font-family:'Poppins',sans-serif;
+    background:#eef7f5;
+}
+
+/* Header */
+.header{
+    background:linear-gradient(135deg,#2dd4bf,#0f766e);
+    color:white;
+    padding:20px 40px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.profile{
+    width:45px;
+    height:45px;
+    border-radius:50%;
+    background:white;
+    color:#0f766e;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-weight:bold;
+}
+
+/* Layout */
+.main{
+    display:flex;
+    height:calc(100vh - 80px);
+}
+
+/* Sidebar */
+.sidebar{
+    width:260px;
+    background:white;
+    padding:20px;
+    border-right:2px solid #2dd4bf;
+    overflow-y:auto;
+}
+
+.sidebar h3{
+    color:#0f766e;
+    margin-bottom:15px;
+    font-size:14px;
+    text-transform:uppercase;
+    letter-spacing:1px;
+}
+
+.menu-item{
+    padding:12px 15px;
+    margin-bottom:10px;
+    border-radius:8px;
+    cursor:pointer;
+    border:1px solid #2dd4bf;
+    color:#0f766e;
+    font-weight:500;
+    transition:0.3s;
+}
+
+.menu-item:hover{
+    background:#2dd4bf;
+    color:white;
+}
+
+/* Center Content */
+.content{
+    flex:1;
+    padding:40px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+}
+
+.content-box{
+    background:white;
+    border-radius:12px;
+    border:2px solid #2dd4bf;
+    box-shadow:0 8px 20px rgba(0,0,0,0.1);
+    padding:40px;
+    text-align:center;
+    max-width:600px;
+}
+
+.content-box h2{
+    color:#0f766e;
+    margin-bottom:15px;
+}
+
+.content-box p{
+    color:#555;
+    line-height:1.6;
+}
+
+/* Profile Dropdown */
+.profile-container{
+    position:relative;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    cursor:pointer;
+}
+
+.dropdown-arrow{
+    color:white;
+    font-size:18px;
+}
+
+.dropdown-menu{
+    display:none;
+    position:absolute;
+    top:60px;
+    right:0;
+    background:white;
+    border-radius:8px;
+    box-shadow:0 8px 20px rgba(0,0,0,0.15);
+}
+
+.profile-container.active .dropdown-menu{
+    display:block;
+}
+
+.dropdown-item{
+    padding:12px 20px;
+    color:#0f766e;
+    cursor:pointer;
+    border:none;
+    background:none;
+    width:100%;
+    text-align:left;
+}
+
+/* Chatbot */
+.chat-btn{
+    position:fixed;
+    bottom:20px;
+    right:20px;
+    background:#0f766e;
+    color:white;
+    border:none;
+    padding:15px;
+    border-radius:50%;
+    cursor:pointer;
+}
+
+.chatbox{
+    display:none;
+    position:fixed;
+    bottom:80px;
+    right:20px;
+    width:300px;
+    height:400px;
+    background:white;
+    border-radius:10px;
+    box-shadow:0 0 10px rgba(0,0,0,0.2);
+}
+
+.chat-header{
+    background:#0f766e;
+    color:white;
+    padding:10px;
+}
+
+.chat-messages{
+    height:260px;
+    overflow-y:auto;
+    padding:10px;
+}
+
+.chat-input{
+    display:flex;
+}
+
+.chat-input input{
+    flex:1;
+    padding:10px;
+    border:none;
+}
+
+.chat-input button{
+    background:#0f766e;
+    color:white;
+    border:none;
+    padding:10px;
+}
+
+/* Quick buttons */
+.quick-btn{
+    background:#2dd4bf;
+    color:white;
+    border:none;
+    padding:5px 8px;
+    margin:3px;
+    cursor:pointer;
+    border-radius:5px;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="header">
+    <h2>👤 Employee Dashboard</h2>
+    <div class="profile-container" onclick="toggleDropdown(event)">
+        <div class="profile">E</div>
+        <span class="dropdown-arrow">▼</span>
+        <div class="dropdown-menu">
+            <button class="dropdown-item" onclick="redirectTo('employee-profile')">👤 Profile</button>
+            <button class="dropdown-item" onclick="redirectTo('login')">🚪 Logout</button>
+        </div>
+    </div>
+</div>
+
+<div class="main">
+
+<div class="sidebar">
+    <h3>📊 Menu</h3>
+   <div class="menu-item" onclick="redirectTo('emp_attendence')">📝 Mark Attendance</div>
+   <div class="menu-item" onclick="redirectTo('empWorkCheck')">🕐 Assigned Work</div>
+   <div class="menu-item" onclick="redirectTo('salary')">💰 Salary & Payroll</div>
+   <div class="menu-item" onclick="redirectTo('leave_replace')">📅 Leave Request</div>
+   <div class="menu-item" onclick="redirectTo('documents')">📄 Documents</div>
+   <div class="menu-item" onclick="redirectTo('employee_notification')">🔔 Notifications</div>
+   <div class="menu-item" onclick="redirectTo('employee_help')">❓ Help & Support</div>
+   <div class="menu-item" onclick="window.location.href='Feedback.html'">⭐ Feedback & Ratings</div>
+</div>
+
+<div class="content">
+    <div class="content-box">
+        <h2>Welcome Employee</h2>
+        <p>Select a module from the left menu.</p>
+    </div>
+</div>
+
+</div>
+
+<!-- CHATBOT -->
+
+<button onclick="toggleChat()" class="chat-btn">💬</button>
+
+<div id="chatbox" class="chatbox">
+    <div class="chat-header">🤖 HR Assistant</div>
+    <div id="messages" class="chat-messages"></div>
+
+```
+<!-- UPDATED BUTTONS -->
+<div style="padding:5px;">
+    <button class="quick-btn" onclick="quickAction('attendance','emp_attendence')">Attendance</button>
+    <button class="quick-btn" onclick="quickAction('leave','leave_replace')">Leave</button>
+    <button class="quick-btn" onclick="quickAction('salary','salary')">Salary</button>
+    <button class="quick-btn" onclick="quickAction('help','employee_help')">Help</button>
+</div>
+
+<div class="chat-input">
+    <input type="text" id="userInput" placeholder="Ask something...">
+    <button onclick="sendMessage()">Send</button>
+</div>
+```
+
+</div>
+
+<script>
+let pendingRedirect = null;
+let language = "en";
+
+/* SEND MESSAGE */
+function sendMessage(){
+    let input = document.getElementById("userInput");
+    let msg = input.value.trim();
+    if(!msg) return;
+
+    addMessage("You", msg);
+    input.value = "";
+
+    handleBot(msg.toLowerCase());
+}
+
+/* ADD MESSAGE */
+function addMessage(sender, text){
+    let box = document.getElementById("messages");
+    let div = document.createElement("div");
+    div.innerHTML = "<b>" + sender + ":</b> " + text;
+    box.appendChild(div);
+    box.scrollTop = box.scrollHeight;
+}
+
+/* QUICK BUTTON */
+function quickAction(text, page){
+    addMessage("You", text);
+    pendingRedirect = page;
+    sendRedirectMessage(text);
+}
+
+/* MULTI LANGUAGE */
+function sendRedirectMessage(text){
+    if(language==="ta"){
+        addMessage("Bot","👉 தயவுசெய்து " + text + " பகுதியில் செல்லுங்கள்.");
+        addMessage("Bot","👉 அந்த பக்கத்திற்கு செல்லவா? (yes / no)");
+    }
+    else if(language==="hi"){
+        addMessage("Bot","👉 कृपया " + text + " सेक्शन में जाएं.");
+        addMessage("Bot","👉 क्या उस पेज पर जाना है? (yes / no)");
+    }
+    else{
+        addMessage("Bot","👉 Please go to " + text + " section.");
+        addMessage("Bot","👉 Shall I redirect you? (yes / no)");
+    }
+}
+
+/* MAIN BOT */
+function handleBot(msg){
+
+    if(msg.includes("tamil") || msg.includes("vanakkam")){
+        language="ta";
+        addMessage("Bot","வணக்கம் 😊 எப்படி உதவலாம்?");
+        return;
+    }
+
+    if(msg.includes("hindi") || msg.includes("namaste")){
+        language="hi";
+        addMessage("Bot","नमस्ते 😊 कैसे मदद करूं?");
+        return;
+    }
+
+    // ✅ REDIRECT FIX (IMPORTANT)
+    if((msg==="yes" || msg==="ok" || msg==="sure") && pendingRedirect){
+        addMessage("Bot","🔄 Redirecting...");
+
+        setTimeout(function(){
+            if(typeof redirectTo === "function"){
+                redirectTo(pendingRedirect);   // use navigation.js
+            } else {
+                window.location.href = pendingRedirect + ".html";
+            }
+        },1000);
+
+        pendingRedirect = null;
+        return;
+    }
+
+    if(msg==="no"){
+        addMessage("Bot","👍 Okay!");
+        pendingRedirect=null;
+        return;
+    }
+
+    let page = getPage(msg);
+
+    if(page){
+        pendingRedirect = page;
+        let name = getModuleName(page);
+        sendRedirectMessage(name);
+        return;
+    }
+
+    addMessage("Bot","🤖 I can help with Attendance, Leave, Salary, Help");
+}
+
+/* MODULE NAME */
+function getModuleName(page){
+    if(page==="emp_attendence") return "Attendance";
+    if(page==="empWorkCheck") return "Work";
+    if(page==="salary") return "Salary";
+    if(page==="leave_replace") return "Leave";
+    if(page==="documents") return "Documents";
+    if(page==="employee_notification") return "Notifications";
+    if(page==="employee_help") return "Help";
+    return page;
+}
+
+/* PAGE DETECTION */
+function getPage(msg){
+    if(msg.includes("attendance")) return "emp_attendence";
+    if(msg.includes("work")) return "empWorkCheck";
+    if(msg.includes("salary") || msg.includes("pay")) return "salary";
+    if(msg.includes("leave")) return "leave_replace";
+    if(msg.includes("document")) return "documents";
+    if(msg.includes("notification")) return "employee_notification";
+    if(msg.includes("help") || msg.includes("issue")) return "employee_help";
+    return null;
+}
+
+/* CHAT TOGGLE */
+function toggleChat(){
+    let box = document.getElementById("chatbox");
+
+    if(box.style.display === "none" || box.style.display === ""){
+        box.style.display = "block";
+
+        if(document.getElementById("messages").innerHTML === ""){
+            addMessage("Bot","👋 Welcome! Ask me anything.");
+        }
+
+    } else {
+        box.style.display = "none";
+    }
+}
+</script>
+
+<script src="navigation-icons.js"></script>
+</body>
+</html>

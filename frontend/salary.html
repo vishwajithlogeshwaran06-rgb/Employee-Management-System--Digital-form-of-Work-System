@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Employee Salary & Payroll</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="chatbot.css">
+<script src="navigation.js"></script>
+
+
+<style>
+body{
+    margin:0;
+    font-family:'Poppins',sans-serif;
+    background:#eef7f5;
+}
+.header{
+    background:linear-gradient(135deg,#2dd4bf,#0f766e);
+    color:white;
+    padding:20px 40px;
+}
+
+.container{
+    padding:30px 50px;
+}
+.card{
+    background:white;
+    border-radius:12px;
+    padding:25px;
+    margin-bottom:20px;
+    box-shadow:0 8px 20px rgba(0,0,0,0.1);
+}
+.title{
+    color:#0f766e;
+    font-weight:600;
+    margin-bottom:12px;
+}
+.grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:15px;
+}
+.row{
+    display:flex;
+    justify-content:space-between;
+    margin:6px 0;
+}
+.highlight{
+    background:#2dd4bf;
+    color:white;
+    padding:20px;
+    border-radius:10px;
+    text-align:center;
+    font-size:20px;
+    font-weight:600;
+}
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+th,td{
+    padding:10px;
+    border-bottom:1px solid #ddd;
+    text-align:center;
+}
+button{
+    padding:10px 18px;
+    background:#2dd4bf;
+    color:white;
+    border:none;
+    border-radius:6px;
+    cursor:pointer;
+    font-weight:600;
+}
+.secondary{
+    background:#0f766e;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="header">
+    <h2>Salary & Payroll</h2>
+</div>
+
+<div class="container">
+
+<div class="card">
+    <div class="title">Employee Details</div>
+    <div class="grid">
+        <div>Name: <b>Employee Name</b></div>
+        <div>Employee ID: <b>EMP001</b></div>
+        <div>Role: <b>Cashier</b></div>
+        <div>Pay Month: <b>January 2026</b></div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="title">Bank Account Details</div>
+    <div class="row"><span>Bank Name</span><span><b>State Bank of India</b></span></div>
+    <div class="row"><span>Account Number</span><span><b>XXXX XXXX 3456</b></span></div>
+    <div class="row"><span>IFSC Code</span><span><b>SBIN0001234</b></span></div>
+    <div class="row"><span>UPI ID</span><span><b>employee@upi</b></span></div>
+</div>
+
+<div class="card">
+    <div class="title">Earnings</div>
+    <div class="row"><span>Basic Salary</span><span>₹12,000</span></div>
+    <div class="row"><span>Overtime Pay</span><span>₹1,500</span></div>
+    <div class="row"><span>Bonus</span><span>₹500</span></div>
+    <div class="row"><span>Allowance</span><span>₹300</span></div>
+</div>
+
+<div class="card">
+    <div class="title">Deductions</div>
+    <div class="row"><span>Absent Deduction</span><span>₹300</span></div>
+    <div class="row"><span>Late Penalty</span><span>₹100</span></div>
+    <div class="row"><span>PF / Tax</span><span>₹400</span></div>
+</div>
+
+<div class="highlight">
+    Net Salary for January 2026 : ₹13,500
+</div>
+
+<div class="card">
+    <div class="title">Payment Status</div>
+    <div class="row"><span>Status</span><span><b>Credited</b></span></div>
+    <div class="row"><span>Credited On</span><span><b>05 Feb 2026</b></span></div>
+    <div class="row"><span>Transaction ID</span><span><b>TXN987654321</b></span></div>
+</div>
+
+<div class="card">
+    <div class="title">Salary History</div>
+    <table>
+        <tr>
+            <th>Month</th>
+            <th>Gross</th>
+            <th>Deductions</th>
+            <th>Net</th>
+            <th>Payslip</th>
+        </tr>
+        <tr>
+            <td>Dec 2025</td>
+            <td>₹13,000</td>
+            <td>₹200</td>
+            <td>₹12,800</td>
+            <td><button>Download</button></td>
+        </tr>
+        <tr>
+            <td>Nov 2025</td>
+            <td>₹12,500</td>
+            <td>₹100</td>
+            <td>₹12,400</td>
+            <td><button>Download</button></td>
+        </tr>
+    </table>
+</div>
+
+<div class="card" style="text-align:center;">
+    <button>Download Current Payslip</button>
+    <button class="secondary" onclick="goToAttendance()">View Attendance</button>
+    <button class="secondary" onclick="raiseIssue()">Raise Payroll Issue</button>
+</div>
+
+</div>
+
+<script>
+funcredirectTo('work-check');
+
+
+function raiseIssue(){
+    redirectTo('help')
+    window.location.href = "employee_help.html";
+}
+</script>
+<div id="chatbot-container"></div>
+
+<script>
+fetch("chatbot.html")
+.then(res => {
+    if(!res.ok){
+        throw new Error("File not found");
+    }
+    return res.text();
+})
+.then(data => {
+    document.getElementById("chatbot-container").innerHTML = data;
+})
+.catch(err => {
+    console.error("Chatbot load error:", err);
+});
+</script>
+<script src="chatbot.js"></script>
+<script src="navigation-icons.js"></script>
+</body>
+</html>

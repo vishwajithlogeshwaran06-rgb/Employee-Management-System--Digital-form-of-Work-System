@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Admin Notifications</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+<script src="navigation.js"></script>
+<link rel="stylesheet" href="chatbot.css">
+<link rel="stylesheet" href="navigation-icons.css">
+
+<style>
+body{
+    margin:0;
+    font-family:'Poppins',sans-serif;
+    background:#eef7f5;
+}
+.header{
+    background:linear-gradient(135deg,#2dd4bf,#0f766e);
+    color:white;
+    padding:20px 40px;
+}
+.container{
+    padding:30px 50px;
+}
+.card{
+    background:white;
+    border-radius:12px;
+    padding:20px;
+    margin-bottom:15px;
+    box-shadow:0 6px 15px rgba(0,0,0,0.1);
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+.left{
+    display:flex;
+    flex-direction:column;
+}
+.title{
+    font-weight:600;
+    color:#0f766e;
+}
+.msg{
+    font-size:14px;
+    color:#555;
+}
+.time{
+    font-size:12px;
+    color:#888;
+}
+.badge{
+    background:#2dd4bf;
+    color:white;
+    padding:6px 12px;
+    border-radius:20px;
+    font-size:12px;
+}
+.urgent{
+    background:#dc2626;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+    <h2>Admin Notifications</h2>
+</div>
+
+<div class="container">
+
+    <div class="card">
+        <div class="left">
+            <div class="title">Leave Request</div>
+            <div class="msg">EMP023 requested leave for 3 days.</div>
+            <div class="time">10 minutes ago</div>
+        </div>
+        <span class="badge">Review</span>
+    </div>
+
+    <div class="card">
+        <div class="left">
+            <div class="title">Overtime Approval</div>
+            <div class="msg">EMP014 logged 4 hours overtime.</div>
+            <div class="time">1 hour ago</div>
+        </div>
+        <span class="badge">Approve</span>
+    </div>
+
+    <div class="card">
+        <div class="left">
+            <div class="title">Payroll Ready</div>
+            <div class="msg">January salary calculation completed.</div>
+            <div class="time">Today</div>
+        </div>
+        <span class="badge">Process</span>
+    </div>
+
+    <div class="card">
+        <div class="left">
+            <div class="title">Attendance Alert</div>
+            <div class="msg">EMP009 missed check-in.</div>
+            <div class="time">Yesterday</div>
+        </div>
+        <span class="badge urgent">Urgent</span>
+    </div>
+
+    <div class="card">
+        <div class="left">
+            <div class="title">New Employee Added</div>
+            <div class="msg">EMP031 profile created successfully.</div>
+            <div class="time">2 days ago</div>
+        </div>
+        <span class="badge">Info</span>
+    </div>
+
+</div>
+<!-- CHATBOT -->
+<div id="chatbot-container"></div>
+
+<script>
+fetch("chatbot.html")
+.then(res => res.text())
+.then(data => {
+    document.getElementById("chatbot-container").innerHTML = data;
+});
+</script>
+
+<script src="chatbot.js"></script>
+
+<script>
+// SET ROLE AS ADMIN (VERY IMPORTANT)
+localStorage.setItem("role", "admin");
+</script>
+<script src="navigation-icons.js"></script>
+</body>
+</html>

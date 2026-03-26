@@ -1,0 +1,223 @@
+:root {
+    --primary: #4a90e2;
+    --secondary: #50e3c2;
+    --accent: #f5a623;
+    --danger: #e94b3c;
+    --bg-light: linear-gradient(120deg, #eef2ff, #f9fbff);
+    --bg-dark: linear-gradient(120deg, #1a1a2e, #16213e);
+    --text-light: #333;
+    --text-dark: #f0f0f0;
+    --shadow: 0 10px 30px rgba(0,0,0,0.1);
+}
+
+body {
+    font-family: 'Segoe UI', sans-serif;
+    margin: 0;
+    padding: 0;
+    transition: background 0.3s, color 0.3s;
+    background: var(--bg-light);
+    color: var(--text-light);
+}
+
+body.dark {
+    background: var(--bg-dark);
+    color: var(--text-dark);
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+h2 {
+    text-align: center;
+    color: var(--primary);
+    margin-bottom: 30px;
+    animation: fadeIn 1s;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.fade-in {
+    animation: fadeIn 0.5s;
+}
+
+form {
+    width: 100%;
+    max-width: 500px;
+    background: rgba(255,255,255,0.9);
+    margin: 30px auto;
+    padding: 30px;
+    border-radius: 20px;
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(10px);
+}
+
+body.dark form {
+    background: rgba(26,26,46,0.9);
+}
+
+.input-group {
+    position: relative;
+    margin-bottom: 20px;
+}
+
+.input-group i {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--primary);
+}
+
+input {
+    width: 100%;
+    padding: 12px 12px 12px 40px;
+    border-radius: 10px;
+    border: 2px solid #ccc;
+    transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 10px rgba(74,144,226,0.5);
+    outline: none;
+}
+
+button {
+    padding: 12px 20px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background 0.3s, transform 0.2s;
+    font-size: 16px;
+}
+
+button:hover {
+    transform: translateY(-2px);
+}
+
+.btn-primary {
+    background: var(--primary);
+    color: white;
+}
+
+.btn-secondary {
+    background: var(--secondary);
+    color: white;
+    margin-left: 10px;
+}
+
+.btn-danger {
+    background: var(--danger);
+    color: white;
+}
+
+.search-bar {
+    position: relative;
+    margin-bottom: 20px;
+}
+
+#searchInput {
+    width: 100%;
+    padding: 10px 40px 10px 10px;
+    border-radius: 10px;
+    border: 2px solid #ccc;
+}
+
+.search-bar i {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--primary);
+}
+
+table {
+    width: 100%;
+    background: rgba(255,255,255,0.9);
+    border-collapse: collapse;
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(10px);
+}
+
+body.dark table {
+    background: rgba(26,26,46,0.9);
+}
+
+th {
+    background: var(--primary);
+    color: white;
+    padding: 15px;
+    cursor: pointer;
+    transition: background 0.3s;
+}
+
+th:hover {
+    background: var(--accent);
+}
+
+td {
+    padding: 12px;
+    text-align: center;
+    border-bottom: 1px solid #eee;
+}
+
+tr:hover {
+    background: rgba(241,246,255,0.5);
+}
+
+body.dark tr:hover {
+    background: rgba(22,33,62,0.5);
+}
+
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0,0,0,0.4);
+}
+
+.modal-content {
+    background-color: white;
+    margin: 15% auto;
+    padding: 20px;
+    border-radius: 10px;
+    width: 80%;
+    max-width: 400px;
+}
+
+body.dark .modal-content {
+    background-color: #1a1a2e;
+}
+
+.close {
+    color: #aaa;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+}
+
+.close:hover {
+    color: black;
+    cursor: pointer;
+}
+
+@media (max-width: 768px) {
+    form, table {
+        width: 95%;
+    }
+    .input-group i {
+        display: none;
+    }
+}

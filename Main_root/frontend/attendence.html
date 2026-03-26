@@ -1,0 +1,1610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Attendance</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #2dd4bf 0%, #0f766e 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+            padding-top: 20px;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+
+        .attendance-wrapper {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .card h2 {
+            color: #333;
+            font-size: 24px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card h2::before {
+            content: '';
+            width: 4px;
+            height: 24px;
+            background: #0f766e;
+            border-radius: 2px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        input, select, button {
+            padding: 12px;
+            border: 2px solid #eee;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #0f766e;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn {
+            background: #0f766e;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            background: #0f766e;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(50, 166, 166, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #e8e8e8;
+        }
+
+        .calendar {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 5px;
+            margin-top: 20px;
+        }
+
+        .calendar-header {
+            font-weight: bold;
+            text-align: center;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .calendar-day {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .calendar-day:hover {
+            background: #f0f0f0;
+        }
+
+        .calendar-day.present {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .calendar-day.absent {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .calendar-day.today {
+            border: 2px solid #0f766e;
+        }
+
+        .yearly-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .month-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            border-left: 4px solid #0f766e;
+        }
+
+        .month-name {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 10px;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #0f766e;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #999;
+            text-transform: uppercase;
+        }
+
+        .attendance-details {
+            margin-top: 20px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .details-header {
+            font-size: 18px;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .details-list {
+            list-style: none;
+        }
+
+        .details-list li {
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .details-list li:last-child {
+            border-bottom: none;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .dashboard-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            border-left: 4px solid #0f766e;
+        }
+
+        .dashboard-title {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .dashboard-value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #0f766e;
+            margin-bottom: 5px;
+        }
+
+        .dashboard-label {
+            font-size: 12px;
+            color: #666;
+            text-transform: uppercase;
+        }
+
+        .employee-table-container {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            margin-top: 20px;
+        }
+
+        .employee-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .employee-table th {
+            background: #0f766e;
+            color: white;
+            padding: 15px 12px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .employee-table td {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+            font-size: 14px;
+        }
+
+        .employee-table tbody tr {
+            transition: background-color 0.3s ease;
+        }
+
+        .employee-table tbody tr:hover {
+            background-color: #f8f9fa;
+        }
+
+        .status-present {
+            background-color: #d4edda;
+            color: #155724;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 12px;
+        }
+
+        .status-absent {
+            background-color: #f8d7da;
+            color: #721c24;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 12px;
+        }
+
+        .status-no-record {
+            background-color: #fff3cd;
+            color: #856404;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 12px;
+        }
+
+        .action-btn {
+            background: #2dd4bf;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: background-color 0.3s ease;
+        }
+
+        .action-btn:hover {
+            background: #0f766e;
+        }
+
+        .employee-details {
+            margin-top: 20px;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            display: none;
+        }
+
+        .detail-item {
+            margin-bottom: 10px;
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .detail-item:last-child {
+            border-bottom: none;
+        }
+
+        .detail-card {
+            max-width: 100%;
+        }
+
+        .detail-section {
+            margin-bottom: 30px;
+        }
+
+        .detail-section h4 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 18px;
+            border-bottom: 2px solid #0f766e;
+            padding-bottom: 8px;
+        }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
+        .yearly-summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .summary-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            border-left: 4px solid #0f766e;
+        }
+
+        .summary-value {
+            font-size: 28px;
+            font-weight: bold;
+            color: #0f766e;
+            margin-bottom: 5px;
+        }
+
+        .summary-label {
+            font-size: 14px;
+            color: #666;
+            text-transform: uppercase;
+        }
+
+        .attendance-records {
+            display: grid;
+            gap: 10px;
+        }
+
+        .record-item {
+            display: grid;
+            grid-template-columns: 1fr 80px 120px 100px;
+            gap: 15px;
+            padding: 12px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            align-items: center;
+        }
+
+        .record-item.present {
+            border-left: 4px solid #28a745;
+        }
+
+        .record-item.absent {
+            border-left: 4px solid #dc3545;
+        }
+
+        .record-date {
+            font-weight: bold;
+        }
+
+        .record-status {
+            font-size: 12px;
+            font-weight: bold;
+            padding: 4px 8px;
+            border-radius: 4px;
+            text-align: center;
+        }
+
+        .record-item.present .record-status {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .record-item.absent .record-status {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .monthly-breakdown {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 10px;
+        }
+
+        .month-stat {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #0f766e;
+        }
+
+        .month-name {
+            font-weight: bold;
+            min-width: 100px;
+        }
+
+        .month-data {
+            display: flex;
+            gap: 15px;
+        }
+
+        .present-count {
+            color: #28a745;
+            font-weight: bold;
+        }
+
+        .absent-count {
+            color: #dc3545;
+            font-weight: bold;
+        }
+
+        .btn-small {
+            background: #0f766e;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: background-color 0.3s ease;
+        }
+
+        .btn-small:hover {
+            background: #0f766e;
+        }
+
+        .attendance-select {
+            padding: 4px 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+
+        .success-message {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .error-message {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .suggestions-dropdown {
+            position: absolute;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            max-height: 200px;
+            overflow-y: auto;
+            width: 100%;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .suggestion-item {
+            padding: 10px;
+            cursor: pointer;
+            border-bottom: 1px solid #eee;
+        }
+
+        .suggestion-item:hover {
+            background-color: #f8f9fa;
+        }
+
+        .suggestion-item:last-child {
+            border-bottom: none;
+        }
+
+        .admin-manual-indicator {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+            color: white;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 10px;
+            font-weight: bold;
+            margin-left: 5px;
+        }
+
+        .employee-detail-panel {
+            margin-top: 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            border: 1px solid #e0e0e0;
+            overflow: hidden;
+        }
+
+        .detail-header {
+            background: #0f766e;
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .detail-header h4 {
+            margin: 0;
+            font-size: 18px;
+        }
+
+        .close-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            cursor: pointer;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.3s ease;
+        }
+
+        .close-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .detail-content {
+            padding: 20px;
+        }
+
+        .detail-info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .detail-info-item {
+            display: flex;
+            flex-direction: column;
+            padding: 12px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #0f766e;
+        }
+
+        .detail-info-label {
+            font-size: 12px;
+            color: #666;
+            text-transform: uppercase;
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+
+        .detail-info-value {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        @media (max-width: 768px) {
+            .attendance-wrapper {
+                grid-template-columns: 1fr;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .employee-table-container {
+                overflow-x: auto;
+            }
+
+            .employee-table {
+                min-width: 800px;
+            }
+
+            .search-controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .search-controls .form-group {
+                width: 100%;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="navigation-icons.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Employee Attendance Management</h1>
+            <p>Comprehensive attendance tracking for all employees</p>
+        </div>
+
+        <div class="attendance-wrapper">
+            <!-- Daily Attendance Overview -->
+            <div class="card">
+                <h2>Daily Attendance Overview</h2>
+                <div class="form-group">
+                    <label for="dailyDateInput">Select Date:</label>
+                    <input type="date" id="dailyDateInput" value="2026-01-23" onchange="loadDailyAttendance()">
+                </div>
+
+                <div class="dashboard-grid">
+                    <div class="dashboard-card">
+                        <div class="dashboard-title">Present</div>
+                        <div class="dashboard-value" id="presentCount">0</div>
+                        <div class="dashboard-label">Employees</div>
+                    </div>
+                    <div class="dashboard-card">
+                        <div class="dashboard-title">Absent</div>
+                        <div class="dashboard-value" id="absentCount">0</div>
+                        <div class="dashboard-label">Employees</div>
+                    </div>
+                </div>
+
+                <div id="dailyTableView">
+                    <div class="search-controls" style="margin-bottom: 20px; display: flex; gap: 15px; align-items: end;">
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label for="searchDate">Search by Date:</label>
+                            <input type="date" id="dailyDateInput" value="2024-01-22">
+                        </div>
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label for="searchEmployee">Search Employee:</label>
+                            <input type="text" id="searchEmployee" placeholder="Enter employee name..." onkeyup="filterEmployees()">
+                        </div>
+                        <button class="btn" onclick="loadDailyAttendance()">Search</button>
+                    </div>
+
+                    <div class="employee-table-container">
+                        <table class="employee-table">
+                            <thead>
+                                <tr>
+                                    <th>Employee ID</th>
+                                    <th>Name</th>
+                                    <th>Department</th>
+                                    <th>Status</th>
+                                    <th>Check-in Time</th>
+                                    <th>Check-out Time</th>
+                                    <th>Total Hours</th>
+                                    <th>Overtime</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="employeeTableBody">
+                                <!-- Employee rows will be populated by JavaScript -->
+                            </tbody>
+                        </table>
+
+                        <!-- Employee Detail View at bottom of table -->
+                        <div id="employeeDetailView" class="employee-detail-panel" style="display: none;">
+                            <div class="detail-header">
+                                <h4>Employee Details</h4>
+                                <button class="close-btn" onclick="closeEmployeeDetailView()" title="Close">✕</button>
+                            </div>
+                            <div id="employeeDetailContent" class="detail-content">
+                                <!-- Employee detail content will be populated by JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+
+            <!-- Monthly Attendance Overview -->
+            <div class="card">
+                <h2>Monthly Attendance Overview</h2>
+                <div class="form-group">
+                    <label for="monthlyEmployeeSelect">Select Employee:</label>
+                    <select id="monthlyEmployeeSelect" onchange="showEmployeeMonthlyDetails()">
+                        <option value="">Select Employee</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="monthlyMonthSelect">Select Month:</label>
+                    <select id="monthlyMonthSelect" onchange="showEmployeeMonthlyDetails()">
+                        <option value="2024-01">January 2024</option>
+                        <option value="2024-02">February 2024</option>
+                        <option value="2024-03">March 2024</option>
+                        <option value="2024-04">April 2024</option>
+                        <option value="2024-05">May 2024</option>
+                        <option value="2024-06">June 2024</option>
+                        <option value="2024-07">July 2024</option>
+                        <option value="2024-08">August 2024</option>
+                        <option value="2024-09">September 2024</option>
+                        <option value="2024-10">October 2024</option>
+                        <option value="2024-11">November 2024</option>
+                        <option value="2024-12">December 2024</option>
+                    </select>
+                </div>
+
+                <div id="monthlyEmployeeDetails" class="employee-details" style="display: none;">
+                    <!-- Employee monthly details will be shown here -->
+                </div>
+            </div>
+
+            <!-- Yearly Attendance Overview -->
+            <div class="card">
+                <h2>Yearly Attendance Overview</h2>
+                <div class="form-group">
+                    <label for="yearlyEmployeeSelect">Select Employee:</label>
+                    <select id="yearlyEmployeeSelect" onchange="loadYearlyAttendance()">
+                        <option value="">Select Employee</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="yearlyYearSelect">Select Year:</label>
+                    <select id="yearlyYearSelect" onchange="loadYearlyAttendance()">
+                        <option value="2023">2023</option>
+                        <option value="2024" selected>2024</option>
+                        <option value="2025">2025</option>
+                    </select>
+                </div>
+
+                <div id="yearlyEmployeeDetails" class="employee-details" style="display: none;">
+                    <!-- Employee yearly details will be shown here -->
+                </div>
+            </div>
+
+            <!-- Manual Attendance Marking -->
+            <div class="card">
+                <h2>Manual Attendance Marking</h2>
+                <div class="form-group">
+                    <label for="manualDateInput">Select Date:</label>
+                    <input type="date" id="manualDateInput" value="2026-01-23">
+                </div>
+
+                <div class="form-group" style="position: relative;">
+                    <label for="manualEmployeeSearch">Search Employee:</label>
+                    <input type="text" id="manualEmployeeSearch" placeholder="Type employee name..." onkeyup="filterEmployeeSuggestions()" autocomplete="off">
+                    <div id="employeeSuggestions" class="suggestions-dropdown" style="display: none;">
+                        <!-- Employee suggestions will appear here -->
+                    </div>
+                </div>
+
+                <div id="manualAttendanceForm" style="display: none;">
+                    <div class="detail-card">
+                        <h4 id="selectedEmployeeName">Selected Employee</h4>
+                        <div class="form-group">
+                            <label>Attendance Status:</label>
+                            <div style="display: flex; gap: 10px; margin-top: 5px;">
+                                <label><input type="radio" name="attendanceStatus" value="present" checked> Present</label>
+                                <label><input type="radio" name="attendanceStatus" value="absent"> Absent</label>
+                            </div>
+                        </div>
+
+                        <div id="timeInputs" style="display: block;">
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 15px;">
+                                <div class="form-group">
+                                    <label for="checkInTime">Check-in Time:</label>
+                                    <input type="time" id="checkInTime" value="09:00">
+                                </div>
+                                <div class="form-group">
+                                    <label for="checkOutTime">Check-out Time:</label>
+                                    <input type="time" id="checkOutTime" value="17:30">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="margin-top: 20px;">
+                            <button class="btn" onclick="saveManualAttendance()">Save Attendance</button>
+                            <button class="btn btn-secondary" onclick="cancelManualAttendance()" style="margin-left: 10px;">Cancel</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="manualAttendanceMessage" style="margin-top: 20px; padding: 10px; border-radius: 5px; display: none;"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="navigation.js"></script>
+    <script>
+        // Load employees from database
+        let employees = [];
+
+        async function loadEmployeesFromDatabase() {
+            const employeeList = await fetchAllEmployees();
+            if (employeeList && employeeList.length > 0) {
+                employees = employeeList.map((emp, index) => ({
+                    id: index + 1,
+                    name: emp.username,
+                    department: emp.department || 'N/A',
+                    position: emp.role || 'Employee'
+                }));
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', loadEmployeesFromDatabase);
+
+        // Attendance data (will be loaded from database in a real app)
+        const attendanceData = {
+            '2024-01-15': {
+                '1': { status: 'present', checkIn: '09:00', checkOut: '17:30', hours: 8.5, overtime: 0, adminEntered: false },
+                '2': { status: 'present', checkIn: '08:45', checkOut: '17:15', hours: 8.5, overtime: 0, adminEntered: false },
+                '3': { status: 'absent', checkIn: '-', checkOut: '-', hours: 0, overtime: 0, adminEntered: false },
+                '4': { status: 'present', checkIn: '09:15', checkOut: '17:45', hours: 8.5, overtime: 0, adminEntered: false },
+                '5': { status: 'present', checkIn: '08:30', checkOut: '17:00', hours: 8.5, overtime: 0, adminEntered: false }
+            },
+            '2024-01-16': {
+                '1': { status: 'present', checkIn: '09:00', checkOut: '18:00', hours: 8.5, overtime: 0.5 },
+                '2': { status: 'present', checkIn: '08:45', checkOut: '17:15', hours: 8.5, overtime: 0 },
+                '3': { status: 'present', checkIn: '09:00', checkOut: '17:30', hours: 8.5, overtime: 0 },
+                '4': { status: 'absent', checkIn: '-', checkOut: '-', hours: 0, overtime: 0 },
+                '5': { status: 'present', checkIn: '08:30', checkOut: '17:00', hours: 8.5, overtime: 0 }
+            },
+            '2024-01-17': {
+                '1': { status: 'absent', checkIn: '-', checkOut: '-', hours: 0, overtime: 0 },
+                '2': { status: 'present', checkIn: '08:45', checkOut: '17:15', hours: 8.5, overtime: 0 },
+                '3': { status: 'present', checkIn: '09:00', checkOut: '17:30', hours: 8.5, overtime: 0 },
+                '4': { status: 'present', checkIn: '09:15', checkOut: '17:45', hours: 8.5, overtime: 0 },
+                '5': { status: 'absent', checkIn: '-', checkOut: '-', hours: 0, overtime: 0 }
+            },
+            '2024-01-18': {
+                '1': { status: 'present', checkIn: '09:00', checkOut: '17:30', hours: 8.5, overtime: 0 },
+                '2': { status: 'present', checkIn: '08:45', checkOut: '17:15', hours: 8.5, overtime: 0 },
+                '3': { status: 'absent', checkIn: '-', checkOut: '-', hours: 0, overtime: 0 },
+                '4': { status: 'present', checkIn: '09:15', checkOut: '17:45', hours: 8.5, overtime: 0 },
+                '5': { status: 'present', checkIn: '08:30', checkOut: '17:00', hours: 8.5, overtime: 0 }
+            },
+            '2024-01-19': {
+                '1': { status: 'present', checkIn: '09:00', checkOut: '17:30', hours: 8.5, overtime: 0 },
+                '2': { status: 'present', checkIn: '08:45', checkOut: '17:15', hours: 8.5, overtime: 0 },
+                '3': { status: 'present', checkIn: '09:00', checkOut: '17:30', hours: 8.5, overtime: 0 },
+                '4': { status: 'present', checkIn: '09:15', checkOut: '17:45', hours: 8.5, overtime: 0 },
+                '5': { status: 'present', checkIn: '08:30', checkOut: '17:00', hours: 8.5, overtime: 0 }
+            },
+            '2024-01-20': {
+                '1': { status: 'present', checkIn: '09:00', checkOut: '17:30', hours: 8.5, overtime: 0 },
+                '2': { status: 'absent', checkIn: '-', checkOut: '-', hours: 0, overtime: 0 },
+                '3': { status: 'present', checkIn: '09:00', checkOut: '17:30', hours: 8.5, overtime: 0 },
+                '4': { status: 'present', checkIn: '09:15', checkOut: '17:45', hours: 8.5, overtime: 0 },
+                '5': { status: 'present', checkIn: '08:30', checkOut: '17:00', hours: 8.5, overtime: 0 }
+            },
+            '2024-01-21': {
+                '1': { status: 'absent', checkIn: '-', checkOut: '-', hours: 0, overtime: 0 },
+                '2': { status: 'present', checkIn: '08:45', checkOut: '17:15', hours: 8.5, overtime: 0 },
+                '3': { status: 'present', checkIn: '09:00', checkOut: '17:30', hours: 8.5, overtime: 0 },
+                '4': { status: 'absent', checkIn: '-', checkOut: '-', hours: 0, overtime: 0 },
+                '5': { status: 'present', checkIn: '08:30', checkOut: '17:00', hours: 8.5, overtime: 0 }
+            },
+            '2024-01-22': {
+                '1': { status: 'present', checkIn: '08:50', checkOut: '17:20', hours: 8.5, overtime: 0 },
+                '2': { status: 'present', checkIn: '08:45', checkOut: '17:15', hours: 8.5, overtime: 0 },
+                '3': { status: 'present', checkIn: '09:00', checkOut: '17:30', hours: 8.5, overtime: 0 },
+                '4': { status: 'present', checkIn: '09:15', checkOut: '17:45', hours: 8.5, overtime: 0 },
+                '5': { status: 'absent', checkIn: '-', checkOut: '-', hours: 0, overtime: 0 }
+            },
+            '2026-01-22': {
+                '1': { status: 'present', checkIn: '09:00', checkOut: '17:30', hours: 8.5, overtime: 0 },
+                '2': { status: 'present', checkIn: '08:45', checkOut: '17:15', hours: 8.5, overtime: 0 },
+                '3': { status: 'absent', checkIn: '-', checkOut: '-', hours: 0, overtime: 0 },
+                '4': { status: 'present', checkIn: '09:15', checkOut: '17:45', hours: 8.5, overtime: 0 },
+                '5': { status: 'present', checkIn: '08:30', checkOut: '17:00', hours: 8.5, overtime: 0 }
+            },
+            '2026-01-23': {
+                '1': { status: 'present', checkIn: '08:50', checkOut: '17:20', hours: 8.5, overtime: 0 },
+                '2': { status: 'absent', checkIn: '-', checkOut: '-', hours: 0, overtime: 0 },
+                '3': { status: 'present', checkIn: '09:00', checkOut: '17:30', hours: 8.5, overtime: 0 },
+                '4': { status: 'present', checkIn: '09:15', checkOut: '17:45', hours: 8.5, overtime: 0 },
+                '5': { status: 'present', checkIn: '08:30', checkOut: '17:00', hours: 8.5, overtime: 0 }
+            }
+        };
+
+        let selectedEmployee = null;
+        let selectedDate = '2024-01-22';
+        let selectedMonth = '2024-01';
+
+        function loadDailyAttendance() {
+            const date = document.getElementById('dailyDateInput').value;
+            selectedDate = date;
+            const tableBody = document.getElementById('employeeTableBody');
+            const presentCount = document.getElementById('presentCount');
+            const absentCount = document.getElementById('absentCount');
+
+            tableBody.innerHTML = '';
+            let present = 0;
+            let absent = 0;
+
+            // Filter only present employees for the selected date
+            const presentEmployees = employees.filter(employee => {
+                const data = attendanceData[date] && attendanceData[date][employee.id];
+                return data && data.status === 'present';
+            });
+
+            // Count all employees for dashboard
+            employees.forEach(employee => {
+                const data = attendanceData[date] && attendanceData[date][employee.id];
+                const status = data ? data.status : 'no-record';
+                if (status === 'present') present++;
+                else if (status === 'absent') absent++;
+            });
+
+            // Display only present employees in table
+            presentEmployees.forEach(employee => {
+                const data = attendanceData[date][employee.id];
+                const isAdminEntered = data.adminEntered || false;
+                const row = document.createElement('tr');
+                row.className = 'employee-row present';
+
+                row.innerHTML = `
+                    <td>${employee.id}</td>
+                    <td>${employee.name}${isAdminEntered ? '<span class="admin-manual-indicator">ADMIN</span>' : ''}</td>
+                    <td>${employee.department}</td>
+                    <td><span class="status-present">PRESENT</span></td>
+                    <td>${data.checkIn}</td>
+                    <td>${data.checkOut}</td>
+                    <td>${data.hours}h</td>
+                    <td>${data.overtime > 0 ? data.overtime + 'h' : '-'}</td>
+                    <td><button class="action-btn" onclick="showEmployeeDetailView(${employee.id}, '${date}')">Details</button></td>
+                `;
+
+                tableBody.appendChild(row);
+            });
+
+            presentCount.textContent = present;
+            absentCount.textContent = absent;
+
+            // Show message if no employees present
+            if (presentEmployees.length === 0) {
+                const emptyRow = document.createElement('tr');
+                emptyRow.innerHTML = `
+                    <td colspan="9" style="text-align: center; padding: 40px; color: #666;">
+                        No employees were present on ${new Date(date).toLocaleDateString()}
+                    </td>
+                `;
+                tableBody.appendChild(emptyRow);
+            }
+        }
+
+        function filterEmployees() {
+            const searchTerm = document.getElementById('searchEmployee').value.toLowerCase();
+            const rows = document.querySelectorAll('.employee-row');
+
+            rows.forEach(row => {
+                const name = row.cells[1].textContent.toLowerCase();
+                const department = row.cells[2].textContent.toLowerCase();
+
+                if (name.includes(searchTerm) || department.includes(searchTerm) || searchTerm === '') {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        }
+
+        function showEmployeeDetailView(employeeId, date) {
+            const employee = employees.find(e => e.id == employeeId);
+            const data = attendanceData[date] && attendanceData[date][employeeId];
+
+            // Show the detail panel at the bottom of the table
+            const detailView = document.getElementById('employeeDetailView');
+            detailView.style.display = 'block';
+
+            // Scroll to the detail view
+            detailView.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+            // Show detailed information
+            const detailContent = document.getElementById('employeeDetailContent');
+            if (data && data.status === 'present') {
+                const isAdminEntered = data.adminEntered || false;
+                detailContent.innerHTML = `
+                    <div class="detail-info-grid">
+                        <div class="detail-info-item">
+                            <div class="detail-info-label">Employee Name</div>
+                            <div class="detail-info-value">${employee.name}${isAdminEntered ? ' <span class="admin-manual-indicator">ADMIN</span>' : ''}</div>
+                        </div>
+                        <div class="detail-info-item">
+                            <div class="detail-info-label">Department</div>
+                            <div class="detail-info-value">${employee.department}</div>
+                        </div>
+                        <div class="detail-info-item">
+                            <div class="detail-info-label">Check-in Time</div>
+                            <div class="detail-info-value">${data.checkIn}</div>
+                        </div>
+                        <div class="detail-info-item">
+                            <div class="detail-info-label">Check-out Time</div>
+                            <div class="detail-info-value">${data.checkOut}</div>
+                        </div>
+                        <div class="detail-info-item">
+                            <div class="detail-info-label">Total Working Hours</div>
+                            <div class="detail-info-value">${data.hours}h</div>
+                        </div>
+                        <div class="detail-info-item">
+                            <div class="detail-info-label">Overtime Hours</div>
+                            <div class="detail-info-value">${data.overtime > 0 ? data.overtime + 'h' : '0h'}</div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                detailContent.innerHTML = `
+                    <div class="detail-info-grid">
+                        <div class="detail-info-item">
+                            <div class="detail-info-label">Employee Name</div>
+                            <div class="detail-info-value">${employee.name}</div>
+                        </div>
+                        <div class="detail-info-item">
+                            <div class="detail-info-label">Department</div>
+                            <div class="detail-info-value">${employee.department}</div>
+                        </div>
+                        <div class="detail-info-item">
+                            <div class="detail-info-label">Status</div>
+                            <div class="detail-info-value">${data ? 'Absent' : 'No Record'}</div>
+                        </div>
+                        <div class="detail-info-item">
+                            <div class="detail-info-label">Check-in Time</div>
+                            <div class="detail-info-value">-</div>
+                        </div>
+                        <div class="detail-info-item">
+                            <div class="detail-info-label">Check-out Time</div>
+                            <div class="detail-info-value">-</div>
+                        </div>
+                        <div class="detail-info-item">
+                            <div class="detail-info-label">Overtime Hours</div>
+                            <div class="detail-info-value">0h</div>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function closeEmployeeDetailView() {
+            document.getElementById('employeeDetailView').style.display = 'none';
+        }
+
+        function loadMonthlyAttendance() {
+            const employeeId = document.getElementById('monthlyEmployeeSelect').value;
+            const month = document.getElementById('monthlyMonthSelect').value;
+            selectedMonth = month;
+            const detailsDiv = document.getElementById('monthlyEmployeeDetails');
+
+            // Populate employee select if not already done
+            const employeeSelect = document.getElementById('monthlyEmployeeSelect');
+            if (employeeSelect.children.length === 1) { // Only has "Select Employee" option
+                employees.forEach(employee => {
+                    const option = document.createElement('option');
+                    option.value = employee.id;
+                    option.textContent = employee.name;
+                    employeeSelect.appendChild(option);
+                });
+            }
+
+            if (!employeeId || !month) {
+                detailsDiv.style.display = 'none';
+                return;
+            }
+
+            const employee = employees.find(e => e.id == employeeId);
+            let presentDays = 0;
+            let absentDays = 0;
+            let overtimeHours = 0;
+            let attendanceRecords = [];
+
+            Object.keys(attendanceData).forEach(date => {
+                if (date.startsWith(month)) {
+                    const data = attendanceData[date][employeeId];
+                    if (data) {
+                        if (data.status === 'present') {
+                            presentDays++;
+                            overtimeHours += data.overtime;
+                            attendanceRecords.push({
+                                date: new Date(date).toLocaleDateString(),
+                                status: 'Present',
+                                checkIn: data.checkIn,
+                                checkOut: data.checkOut,
+                                hours: data.hours,
+                                overtime: data.overtime
+                            });
+                        } else if (data.status === 'absent') {
+                            absentDays++;
+                            attendanceRecords.push({
+                                date: new Date(date).toLocaleDateString(),
+                                status: 'Absent',
+                                checkIn: '-',
+                                checkOut: '-',
+                                hours: 0,
+                                overtime: 0
+                            });
+                        }
+                    }
+                }
+            });
+
+            detailsDiv.innerHTML = `
+                <div class="detail-card">
+                    <div class="detail-section">
+                        <h4>${employee.name} - Monthly Attendance Summary</h4>
+                        <div class="detail-grid">
+                            <div class="detail-item"><strong>Employee ID:</strong> ${employee.id}</div>
+                            <div class="detail-item"><strong>Department:</strong> ${employee.department}</div>
+                            <div class="detail-item"><strong>Month:</strong> ${new Date(month + '-01').toLocaleDateString('en-US', { year: 'numeric', month: 'long' })}</div>
+                            <div class="detail-item"><strong>Present Days:</strong> ${presentDays}</div>
+                            <div class="detail-item"><strong>Absent Days:</strong> ${absentDays}</div>
+                            <div class="detail-item"><strong>Total Overtime:</strong> ${overtimeHours}h</div>
+                        </div>
+                    </div>
+
+                    <div class="detail-section">
+                        <h4>Detailed Attendance Records</h4>
+                        <div class="attendance-records">
+                            ${attendanceRecords.map(record => `
+                                <div class="record-item ${record.status.toLowerCase()}">
+                                    <div class="record-date">${record.date}</div>
+                                    <div class="record-status">${record.status}</div>
+                                    <div class="record-times">${record.checkIn} - ${record.checkOut}</div>
+                                    <div class="record-hours">${record.hours}h ${record.overtime > 0 ? `(+${record.overtime}h OT)` : ''}</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            detailsDiv.style.display = 'block';
+        }
+
+        function showEmployeeMonthlyDetails() {
+            const employeeId = document.getElementById('monthlyEmployeeSelect').value;
+            const month = document.getElementById('monthlyMonthSelect').value;
+            const detailsDiv = document.getElementById('monthlyEmployeeDetails');
+
+            // Populate employee select if not already done
+            const employeeSelect = document.getElementById('monthlyEmployeeSelect');
+            if (employeeSelect.children.length === 1) { // Only has "Select Employee" option
+                employees.forEach(employee => {
+                    const option = document.createElement('option');
+                    option.value = employee.id;
+                    option.textContent = employee.name;
+                    employeeSelect.appendChild(option);
+                });
+            }
+
+            if (!employeeId || !month) {
+                detailsDiv.style.display = 'none';
+                return;
+            }
+
+            const employee = employees.find(e => e.id == employeeId);
+            let presentDays = 0;
+            let absentDays = 0;
+            let overtimeHours = 0;
+            let attendanceRecords = [];
+
+            Object.keys(attendanceData).forEach(date => {
+                if (date.startsWith(month)) {
+                    const data = attendanceData[date][employeeId];
+                    if (data) {
+                        if (data.status === 'present') {
+                            presentDays++;
+                            overtimeHours += data.overtime;
+                            attendanceRecords.push({
+                                date: new Date(date).toLocaleDateString(),
+                                status: 'Present',
+                                checkIn: data.checkIn,
+                                checkOut: data.checkOut,
+                                hours: data.hours,
+                                overtime: data.overtime
+                            });
+                        } else if (data.status === 'absent') {
+                            absentDays++;
+                            attendanceRecords.push({
+                                date: new Date(date).toLocaleDateString(),
+                                status: 'Absent',
+                                checkIn: '-',
+                                checkOut: '-',
+                                hours: 0,
+                                overtime: 0
+                            });
+                        }
+                    }
+                }
+            });
+
+            detailsDiv.innerHTML = `
+                <div class="detail-card">
+                    <div class="detail-section">
+                        <h4>${employee.name} - Monthly Attendance Summary</h4>
+                        <div class="detail-grid">
+                            <div class="detail-item"><strong>Employee ID:</strong> ${employee.id}</div>
+                            <div class="detail-item"><strong>Department:</strong> ${employee.department}</div>
+                            <div class="detail-item"><strong>Month:</strong> ${new Date(month + '-01').toLocaleDateString('en-US', { year: 'numeric', month: 'long' })}</div>
+                            <div class="detail-item"><strong>Present Days:</strong> ${presentDays}</div>
+                            <div class="detail-item"><strong>Absent Days:</strong> ${absentDays}</div>
+                            <div class="detail-item"><strong>Total Overtime:</strong> ${overtimeHours}h</div>
+                        </div>
+                    </div>
+
+                    <div class="detail-section">
+                        <h4>Detailed Attendance Records</h4>
+                        <div class="attendance-records">
+                            ${attendanceRecords.map(record => `
+                                <div class="record-item ${record.status.toLowerCase()}">
+                                    <div class="record-date">${record.date}</div>
+                                    <div class="record-status">${record.status}</div>
+                                    <div class="record-times">${record.checkIn} - ${record.checkOut}</div>
+                                    <div class="record-hours">${record.hours}h ${record.overtime > 0 ? `(+${record.overtime}h OT)` : ''}</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            detailsDiv.style.display = 'block';
+        }
+
+        function loadYearlyAttendance() {
+            const employeeId = document.getElementById('yearlyEmployeeSelect').value;
+            const year = document.getElementById('yearlyYearSelect').value;
+            const detailsDiv = document.getElementById('yearlyEmployeeDetails');
+
+            // Populate employee select if not already done
+            const employeeSelect = document.getElementById('yearlyEmployeeSelect');
+            if (employeeSelect.children.length === 1) { // Only has "Select Employee" option
+                employees.forEach(employee => {
+                    const option = document.createElement('option');
+                    option.value = employee.id;
+                    option.textContent = employee.name;
+                    employeeSelect.appendChild(option);
+                });
+            }
+
+            if (!employeeId || !year) {
+                detailsDiv.style.display = 'none';
+                return;
+            }
+
+            const employee = employees.find(e => e.id == employeeId);
+            let totalPresentDays = 0;
+            let totalAbsentDays = 0;
+            let totalOvertimeHours = 0;
+            let monthlyStats = [];
+
+            // Calculate for each month
+            for (let month = 1; month <= 12; month++) {
+                const monthStr = `${year}-${String(month).padStart(2, '0')}`;
+                let presentDays = 0;
+                let absentDays = 0;
+                let overtimeHours = 0;
+
+                Object.keys(attendanceData).forEach(date => {
+                    if (date.startsWith(monthStr)) {
+                        const data = attendanceData[date][employeeId];
+                        if (data) {
+                            if (data.status === 'present') {
+                                presentDays++;
+                                overtimeHours += data.overtime;
+                            } else if (data.status === 'absent') {
+                                absentDays++;
+                            }
+                        }
+                    }
+                });
+
+                totalPresentDays += presentDays;
+                totalAbsentDays += absentDays;
+                totalOvertimeHours += overtimeHours;
+
+                monthlyStats.push({
+                    month: new Date(year, month - 1).toLocaleDateString('en-US', { month: 'long' }),
+                    present: presentDays,
+                    absent: absentDays,
+                    overtime: overtimeHours
+                });
+            }
+
+            detailsDiv.innerHTML = `
+                <div class="detail-card">
+                    <div class="detail-section">
+                        <h4>${employee.name} - Yearly Attendance Summary (${year})</h4>
+                        <div class="yearly-summary-grid">
+                            <div class="summary-card">
+                                <div class="summary-value">${totalPresentDays}</div>
+                                <div class="summary-label">Total Present Days</div>
+                            </div>
+                            <div class="summary-card">
+                                <div class="summary-value">${totalAbsentDays}</div>
+                                <div class="summary-label">Total Absent Days</div>
+                            </div>
+                            <div class="summary-card">
+                                <div class="summary-value">${totalOvertimeHours}h</div>
+                                <div class="summary-label">Total Overtime Hours</div>
+                            </div>
+                            <div class="summary-card">
+                                <div class="summary-value">${((totalPresentDays / (totalPresentDays + totalAbsentDays)) * 100).toFixed(1)}%</div>
+                                <div class="summary-label">Attendance Rate</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="detail-section">
+                        <h4>Monthly Breakdown</h4>
+                        <div class="monthly-breakdown">
+                            ${monthlyStats.map(stat => `
+                                <div class="month-stat">
+                                    <div class="month-name">${stat.month}</div>
+                                    <div class="month-data">
+                                        <span class="present-count">${stat.present}P</span>
+                                        <span class="absent-count">${stat.absent}A</span>
+                                        ${stat.overtime > 0 ? `<span class="overtime-count">${stat.overtime}h OT</span>` : ''}
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            detailsDiv.style.display = 'block';
+        }
+
+        // Manual Attendance Marking Functions
+        let selectedEmployeeForManual = null;
+
+        function filterEmployeeSuggestions() {
+            const searchTerm = document.getElementById('manualEmployeeSearch').value.toLowerCase().trim();
+            const suggestionsDiv = document.getElementById('employeeSuggestions');
+            
+            if (searchTerm.length === 0) {
+                suggestionsDiv.style.display = 'none';
+                return;
+            }
+
+            const filteredEmployees = employees.filter(employee => 
+                employee.name.toLowerCase().includes(searchTerm)
+            );
+
+            if (filteredEmployees.length === 0) {
+                suggestionsDiv.style.display = 'none';
+                return;
+            }
+
+            suggestionsDiv.innerHTML = filteredEmployees.map(employee => 
+                `<div class="suggestion-item" onclick="selectEmployeeForManual(${employee.id})">
+                    ${employee.name} - ${employee.department}
+                </div>`
+            ).join('');
+            
+            suggestionsDiv.style.display = 'block';
+        }
+
+        function selectEmployeeForManual(employeeId) {
+            selectedEmployeeForManual = employees.find(e => e.id == employeeId);
+            document.getElementById('manualEmployeeSearch').value = selectedEmployeeForManual.name;
+            document.getElementById('employeeSuggestions').style.display = 'none';
+            document.getElementById('selectedEmployeeName').textContent = `${selectedEmployeeForManual.name} (${selectedEmployeeForManual.department})`;
+            document.getElementById('manualAttendanceForm').style.display = 'block';
+            
+            // Load existing attendance data for this employee/date if any
+            const date = document.getElementById('manualDateInput').value;
+            const existingData = attendanceData[date] && attendanceData[date][employeeId];
+            
+            if (existingData) {
+                // Pre-fill with existing data
+                document.querySelector(`input[name="attendanceStatus"][value="${existingData.status}"]`).checked = true;
+                if (existingData.status === 'present') {
+                    document.getElementById('checkInTime').value = existingData.checkIn !== '-' ? existingData.checkIn : '09:00';
+                    document.getElementById('checkOutTime').value = existingData.checkOut !== '-' ? existingData.checkOut : '17:30';
+                }
+                toggleTimeInputs();
+            } else {
+                // Default to present
+                document.querySelector('input[name="attendanceStatus"][value="present"]').checked = true;
+                document.getElementById('checkInTime').value = '09:00';
+                document.getElementById('checkOutTime').value = '17:30';
+                document.getElementById('timeInputs').style.display = 'block';
+            }
+        }
+
+        function toggleTimeInputs() {
+            const status = document.querySelector('input[name="attendanceStatus"]:checked').value;
+            document.getElementById('timeInputs').style.display = status === 'present' ? 'block' : 'none';
+        }
+
+        // Add event listener for status change
+        document.addEventListener('DOMContentLoaded', function() {
+            // ... existing code ...
+            
+            // Add listener for attendance status change
+            document.addEventListener('change', function(e) {
+                if (e.target.name === 'attendanceStatus') {
+                    toggleTimeInputs();
+                }
+            });
+        });
+
+        function validateTime(timeString) {
+            const timeRegex = /^([01]?[0-9]|2[0-3]):[0-5][0-9]$/;
+            return timeRegex.test(timeString);
+        }
+
+        function calculateHours(checkIn, checkOut) {
+            const checkInDate = new Date(`2000-01-01T${checkIn}:00`);
+            const checkOutDate = new Date(`2000-01-01T${checkOut}:00`);
+            const diffMs = checkOutDate - checkInDate;
+            const diffHours = diffMs / (1000 * 60 * 60);
+            return Math.max(0, diffHours);
+        }
+
+        function calculateOvertime(hours) {
+            const standardHours = 8.5;
+            return Math.max(0, hours - standardHours);
+        }
+
+        function saveManualAttendance() {
+            if (!selectedEmployeeForManual) {
+                showMessage('Please select an employee first.', 'error');
+                return;
+            }
+
+            const date = document.getElementById('manualDateInput').value;
+            const status = document.querySelector('input[name="attendanceStatus"]:checked').value;
+            
+            let checkIn = '-', checkOut = '-', hours = 0, overtime = 0;
+
+            if (status === 'present') {
+                checkIn = document.getElementById('checkInTime').value;
+                checkOut = document.getElementById('checkOutTime').value;
+
+                if (!validateTime(checkIn) || !validateTime(checkOut)) {
+                    showMessage('Please enter valid time in HH:MM format.', 'error');
+                    return;
+                }
+
+                hours = calculateHours(checkIn, checkOut);
+                overtime = calculateOvertime(hours);
+            }
+
+            // Initialize date entry if it doesn't exist
+            if (!attendanceData[date]) {
+                attendanceData[date] = {};
+            }
+
+            // Save the attendance record
+            attendanceData[date][selectedEmployeeForManual.id] = {
+                status: status,
+                checkIn: checkIn,
+                checkOut: checkOut,
+                hours: hours,
+                overtime: overtime,
+                adminEntered: true
+            };
+
+            // Update all views
+            loadDailyAttendance();
+            
+            // Reset form
+            cancelManualAttendance();
+            
+            showMessage(`Attendance for ${selectedEmployeeForManual.name} has been saved successfully.`, 'success');
+        }
+
+        function cancelManualAttendance() {
+            selectedEmployeeForManual = null;
+            document.getElementById('manualEmployeeSearch').value = '';
+            document.getElementById('manualAttendanceForm').style.display = 'none';
+            document.querySelector('input[name="attendanceStatus"][value="present"]').checked = true;
+            document.getElementById('checkInTime').value = '09:00';
+            document.getElementById('checkOutTime').value = '17:30';
+            document.getElementById('timeInputs').style.display = 'block';
+        }
+
+        function showMessage(message, type) {
+            const messageDiv = document.getElementById('manualAttendanceMessage');
+            messageDiv.textContent = message;
+            messageDiv.className = type === 'success' ? 'success-message' : 'error-message';
+            messageDiv.style.display = 'block';
+            
+            // Hide message after 5 seconds
+            setTimeout(() => {
+                messageDiv.style.display = 'none';
+            }, 5000);
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            // Populate employee selects
+            const monthlyEmployeeSelect = document.getElementById('monthlyEmployeeSelect');
+            const yearlyEmployeeSelect = document.getElementById('yearlyEmployeeSelect');
+            
+            employees.forEach(employee => {
+                const option1 = document.createElement('option');
+                option1.value = employee.id;
+                option1.textContent = employee.name;
+                monthlyEmployeeSelect.appendChild(option1);
+                
+                const option2 = document.createElement('option');
+                option2.value = employee.id;
+                option2.textContent = employee.name;
+                yearlyEmployeeSelect.appendChild(option2);
+            });
+            
+            loadDailyAttendance();
+            
+            // Add event listener for attendance status radio buttons
+            document.addEventListener('change', function(e) {
+                if (e.target.name === 'attendanceStatus') {
+                    toggleTimeInputs();
+                }
+            });
+        });
+    </script>
+    <!-- CHATBOT -->
+<link rel="stylesheet" href="chatbot.css">
+
+<div id="chatbot-container"></div>
+
+<script>
+fetch("chatbot.html")
+.then(res => res.text())
+.then(data => {
+    document.getElementById("chatbot-container").innerHTML = data;
+});
+</script>
+
+<script src="chatbot-admin.js"></script>
+
+<script>
+localStorage.setItem("role", "admin");
+
+setTimeout(()=>{
+    document.body.classList.add("admin-mode"); // 🔵 blue chatbot
+},200);
+</script>
+<script src="navigation-icons.js"></script>
+</body>
+</html>

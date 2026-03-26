@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Employee Help & Support</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="chatbot.css">
+<script src="navigation.js"></script>
+<style>
+body{
+    margin:0;
+    font-family:'Poppins',sans-serif;
+    background:#eef7f5;
+}
+
+.header{
+    background:linear-gradient(135deg,#2dd4bf,#0f766e);
+    color:white;
+    padding:20px 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.container{
+    padding:30px 50px;
+}
+
+.card{
+    background:white;
+    border-radius:12px;
+    padding:25px;
+    margin-bottom:20px;
+    box-shadow:0 8px 20px rgba(0,0,0,0.1);
+}
+
+h3{
+    color:#0f766e;
+    margin-bottom:15px;
+}
+
+input, textarea, select{
+    width:100%;
+    padding:12px;
+    margin:8px 0;
+    border-radius:6px;
+    border:1px solid #ccc;
+}
+
+button{
+    padding:12px 20px;
+    background:#2dd4bf;
+    border:none;
+    border-radius:6px;
+    color:white;
+    font-weight:600;
+    cursor:pointer;
+}
+
+.secondary{
+    background:#0f766e;
+}
+
+.status{
+    color:green;
+    font-weight:600;
+    margin-top:10px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="header">
+    <h2>Help & Support</h2>
+</div>
+
+<div class="container">
+
+<!-- Contact HR / Manager -->
+<div class="card">
+    <h3>Contact Manager</h3>
+    <p>Email: manager@company.com</p>
+    <p>Phone: +91 **********</p>
+    <p>Working Hours: 9:00 AM – 6:00 PM</p>
+</div>
+
+<!-- Raise Support Ticket -->
+<div class="card">
+    <h3>Raise a Support Request</h3>
+
+    <label>Issue Type</label>
+    <select>
+        <option>Payroll Issue</option>
+        <option>Salary Issue</option>
+        <option>Attendance Issue</option>
+        <option>Shift Change</option>
+        <option>Leave Related</option>
+        <option>System / App Problem</option>
+        <option>Other</option>
+    </select>
+
+    <label>Description</label>
+    <textarea rows="4" placeholder="Describe your problem clearly..."></textarea>
+
+    <label>Priority</label>
+    <select>
+        <option>Low</option>
+        <option>Medium</option>
+        <option>High</option>
+        <option>Urgent</option>
+    </select>
+
+    <button onclick="submitTicket()">Submit Request</button>
+    <p class="status" id="msg"></p>
+</div>
+
+<!-- FAQ -->
+<div class="card">
+    <h3>Frequently Asked Questions</h3>
+    <p><b>1. When will salary be credited?</b><br>Salary is credited between 1st–5th of every month.</p>
+    <p><b>2. How to apply for leave?</b><br>Use Leave & Replacement module.</p>
+    <p><b>3. How to change shift?</b><br>Request via Shift Duty Assignment.</p>
+    <p><b>4. Who to contact for urgent help?</b><br>Call HR or Manager directly.</p>
+</div>
+
+</div>
+
+<script>
+function submitTicket(){
+    document.getElementById("msg").innerText = 
+    "Your support request has been submitted. Our team will contact you shortly.";
+}
+</script>
+<div id="chatbot-container"></div>
+
+
+<script>
+fetch("chatbot.html")
+.then(res => res.text())
+.then(data => {
+    document.getElementById("chatbot-container").innerHTML = data;
+});
+</script>
+
+<script src="chatbot.js"></script>
+
+<script src="navigation-icons.js"></script>
+</body>
+</html>

@@ -1,0 +1,144 @@
+/* Navigation Icons - Back & Home */
+@import url('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css');
+
+.nav-icons-container {
+    position: fixed;
+    top: 20px;
+    left: 20px;
+    display: flex;
+    gap: 12px;
+    z-index: 9999;
+}
+
+.nav-icon-btn {
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    border: none;
+    background: #0f766e;
+    color: white;
+    font-size: 20px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 12px rgba(15, 118, 110, 0.3);
+    font-weight: bold;
+}
+
+.nav-icon-btn:hover {
+    background: #0d5a52;
+    transform: scale(1.1);
+    box-shadow: 0 6px 16px rgba(15, 118, 110, 0.5);
+}
+
+.nav-icon-btn:active {
+    transform: scale(0.95);
+}
+
+/* Alternative simpler versions for better compatibility */
+.nav-icon-btn.back-alt {
+    font-size: 18px;
+    font-weight: bold;
+}
+
+.nav-icon-btn.home-alt {
+    font-size: 18px;
+}
+
+/* Responsive - Hide on very small screens */
+@media (max-width: 480px) {
+    .nav-icons-container {
+        top: 12px;
+        left: 12px;
+        gap: 8px;
+    }
+    
+    .nav-icon-btn {
+        width: 40px;
+        height: 40px;
+        font-size: 16px;
+    }
+}
+
+/* Profile Dropdown Styles */
+.profile-container {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    z-index: 9998;
+}
+
+.profile {
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    background: white;
+    color: #0f766e;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-weight: bold;
+    font-size: 18px;
+}
+
+.dropdown-arrow {
+    color: white;
+    font-size: 18px;
+    transition: 0.3s;
+}
+
+.profile-container.active .dropdown-arrow {
+    transform: rotate(180deg);
+}
+
+.dropdown-menu {
+    display: none;
+    position: absolute;
+    top: 60px;
+    right: 0;
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+    z-index: 1000;
+    min-width: 150px;
+    overflow: hidden;
+}
+
+.profile-container.active .dropdown-menu {
+    display: block;
+}
+
+.dropdown-item {
+    padding: 12px 20px;
+    color: #0f766e;
+    cursor: pointer;
+    border: none;
+    background: none;
+    width: 100%;
+    text-align: left;
+    font-size: 14px;
+}
+
+.dropdown-item:hover {
+    background: #f0f0f0;
+}
+
+/* Responsive profile */
+@media (max-width: 480px) {
+    .profile-container {
+        top: 12px;
+        right: 12px;
+    }
+    
+    .profile {
+        width: 40px;
+        height: 40px;
+        font-size: 16px;
+    }
+}

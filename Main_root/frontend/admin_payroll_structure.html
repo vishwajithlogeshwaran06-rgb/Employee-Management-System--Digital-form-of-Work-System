@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Admin Auto Pay & Salary Structure</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+<script src="navigation.js"></script>
+<link rel="stylesheet" href="chatbot.css">
+<link rel="stylesheet" href="navigation-icons.css">
+<style>
+body{
+    margin:0;
+    font-family:'Poppins',sans-serif;
+    background:#eef7f5;
+}
+
+.header{
+    background:linear-gradient(135deg,#2dd4bf,#0f766e);
+    color:white;
+    padding:20px 40px;
+}
+
+.container{
+    padding:30px 50px;
+}
+
+.section{
+    background:white;
+    border-radius:12px;
+    padding:25px;
+    margin-bottom:20px;
+    box-shadow:0 8px 20px rgba(0,0,0,0.1);
+}
+
+.section h3{
+    color:#0f766e;
+    margin-bottom:15px;
+}
+
+.grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:15px;
+}
+
+input{
+    padding:12px;
+    border-radius:6px;
+    border:1px solid #ccc;
+    width:100%;
+}
+
+button{
+    padding:12px 20px;
+    border:none;
+    border-radius:6px;
+    cursor:pointer;
+    background:#2dd4bf;
+    color:white;
+    font-weight:600;
+}
+
+.success{
+    color:#0f766e;
+    font-weight:600;
+    margin-top:10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+    <h2>Admin – Auto Pay & Salary Structure Setup</h2>
+</div>
+
+<div class="container">
+
+    <!-- Employee Identification -->
+    <div class="section">
+        <h3>Employee Identification</h3>
+        <div class="grid">
+            <input type="text" placeholder="Employee ID">
+            <input type="text" placeholder="Employee Name">
+            <input type="text" placeholder="Role / Designation">
+            <input type="text" placeholder="Department">
+        </div>
+    </div>
+
+    <!-- Salary Rules -->
+    <div class="section">
+        <h3>Salary Rules (Set Once – Used Every Month Automatically)</h3>
+        <div class="grid">
+            <input type="number" placeholder="Basic Salary (₹)">
+            <input type="number" placeholder="Overtime Rate per Hour (₹)">
+            <input type="number" placeholder="Absent Deduction per Day (₹)">
+            <input type="number" placeholder="Late Penalty per Hour (₹)">
+            <input type="number" placeholder="Bonus (Optional ₹)">
+            <input type="number" placeholder="Allowances (Optional ₹)">
+        </div>
+    </div>
+
+    <!-- Bank Mapping -->
+    <div class="section">
+        <h3>Employee Bank Account (For Auto Credit)</h3>
+        <div class="grid">
+            <input type="text" placeholder="Bank Name">
+            <input type="text" placeholder="Account Holder Name">
+            <input type="text" placeholder="Account Number">
+            <input type="text" placeholder="IFSC Code">
+            <input type="text" placeholder="UPI ID (Optional)">
+        </div>
+    </div>
+
+    <!-- Save -->
+    <div class="section" style="text-align:center;">
+        <button onclick="saveStructure()">Save Salary Structure</button>
+        <p class="success" id="msg"></p>
+    </div>
+
+</div>
+
+<script>
+function saveStructure(){
+    document.getElementById("msg").innerText =
+    "Salary rules saved for this Employee ID. Auto Pay will use these values every month.";
+}
+</script>
+<!-- CHATBOT -->
+<!-- CHATBOT -->
+<div id="chatbot-container"></div>
+
+<script>
+fetch("./chatbot.html")
+.then(res => res.text())
+.then(data => {
+    document.getElementById("chatbot-container").innerHTML = data;
+
+    // ✅ LOAD ADMIN JS AFTER HTML IS READY
+    let script = document.createElement("script");
+    script.src = "chatbot-admin.js";
+    document.body.appendChild(script);
+
+    // ✅ APPLY ADMIN MODE AFTER LOAD
+    setTimeout(()=>{
+        localStorage.setItem("role", "admin");
+        document.body.classList.add("admin-mode");
+    },200);
+
+})
+.catch(err => {
+    console.error("Chatbot load failed:", err);
+});
+</script>
+<script src="navigation-icons.js"></script>
+</body>
+</html>

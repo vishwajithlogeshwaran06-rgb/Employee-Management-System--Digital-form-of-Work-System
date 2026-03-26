@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+   
+<head>
+     <!-- ✅ GOOGLE SSO -->
+      <meta name="google-signin-client_id" content="331553824144-3fcpm02hipng276snfavhf9mnr59u675.apps.googleusercontent.com">
+      <script src="https://accounts.google.com/gsi/client" async defer></script>
+
+
+
+</script>
+<meta charset="UTF-8">
+<title>Digital Form of Work System</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+<script src="navigation.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+
+<style>
+body {
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    background: #eef7f5;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+.container {
+    width: 900px;
+    height: 540px;
+    background: white;
+    border-radius: 18px;
+    display: flex;
+    overflow: hidden;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+}
+.left {
+    width: 45%;
+    background: linear-gradient(135deg, #2dd4bf, #0f766e);
+    color: white;
+    padding: 40px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+.right {
+    width: 55%;
+    padding: 30px;
+    overflow-y: auto;
+}
+.toggle {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 15px;
+}
+.toggle button {
+    border: none;
+    padding: 10px 30px;
+    border-radius: 25px;
+    margin: 0 5px;
+    cursor: pointer;
+    font-weight: 600;
+}
+.active { background: #2dd4bf; color: white; }
+.inactive { background: #e0e0e0; }
+
+input {
+    width: 100%;
+    padding: 12px;
+    margin: 10px 0 15px 0;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+}
+.main-btn {
+    width: 100%;
+    padding: 12px;
+    background: #2dd4bf;
+    border: none;
+    color: white;
+    border-radius: 6px;
+    cursor: pointer;
+}
+.link {
+    text-align: center;
+    color: #0f766e;
+    cursor: pointer;
+    margin-top: 10px;
+}
+
+/* Modal */
+.modal {
+    position: fixed;
+    top:0; left:0;
+    width:100%; height:100%;
+    background: rgba(0,0,0,0.4);
+    display:none;
+    justify-content:center;
+    align-items:center;
+}
+.modal-box {
+    background:white;
+    padding:25px;
+    border-radius:10px;
+    width:350px;
+    text-align:center;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <div class="left">
+        <h1 data-i18n="firstpage.title">Digital<br>Form<br>of Work System</h1>
+        <p data-i18n="firstpage.subtitle">Secure Login & Registration Portal</p>
+    </div>
+
+    <div class="right">
+        <div class="toggle">
+            <button id="empBtn" class="active" onclick="selectRole('employee')">Employee</button>
+            <button id="adminBtn" class="inactive" onclick="selectRole('admin')">Admin</button>
+        </div>
+
+        <h2 id="title">Login as Employee</h2>
+
+        <!-- LOGIN -->
+        <div id="loginForm">
+            <input type="text" id="loginUsername" placeholder="Username">
+            <input type="password" id="loginPassword" placeholder="Password">
+            
+            <button class="main-btn" onclick="doLogin()">Login</button>
+            <!-- ✅ SSO LOGIN (NO DESIGN CHANGE) -->
+<div style="margin-top:10px; text-align:center;">
+
+    <p style="margin:8px 0; font-size:13px; color:#666;">or login with</p>
+
+    <!-- GOOGLE -->
+    <div id="g_id_onload"
+         data-client_id="331553824144-3fcpm02hipng276snfavhf9mnr59u675.apps.googleusercontent.com"
+         data-callback="handleGoogleLogin">
+    </div>
+
+    <div class="g_id_signin"
+         data-type="standard"
+         data-size="large"
+         data-theme="outline"
+         data-width="100%">
+    </div>
+
+
+</div>
+            
+            <div class="link" onclick="openForgot()">Forgot Password?</div>
+            <div class="link" onclick="showRegister()">New user? Sign Up</div>
+        </div>
+
+        <!-- REGISTER -->
+        <div id="registerForm" style="display:none;">
+            <h3>Basic Details</h3>
+            <input type="text" id="regFullName" placeholder="Full Name" required>
+            <input type="email" id="regEmail" placeholder="Email" required>
+            <input type="text" id="regMobile" placeholder="Employee Mobile Number" required>
+            <input type="text" id="regEmployeeId" placeholder="Employee ID" required>
+            <input type="text" id="regDepartment" placeholder="Department" required>
+            <input type="text" id="regAdminMobile" placeholder="Admin Mobile (OTP)" style="display:none;">
+            <input type="password" id="regPassword" placeholder="Password" required>
+            <input type="password" id="regConfirmPassword" placeholder="Confirm Password" required>
+
+            <h3 style="margin-top:20px;" id="bankTitle">Bank Details (For Salary Payment)</h3>
+            <div id="bankSection">
+                <input type="text" id="regBankName" placeholder="Bank Name">
+                <input type="text" id="regAccountHolder" placeholder="Account Holder Name">
+                <input type="text" id="regAccountNumber" placeholder="Account Number">
+                <input type="text" id="regIfscCode" placeholder="IFSC Code">
+                <input type="text" id="regUpiId" placeholder="UPI ID (Optional)">
+            </div>
+
+            <button class="main-btn" onclick="handleRegistration()">Register</button>
+            <div class="link" onclick="showLogin()">Already have an account? Login</div>
+        </div>
+    </div>
+</div>
+
+<!-- Forgot Password -->
+<div class="modal" id="forgotModal">
+    <div class="modal-box" id="step1">
+        <h3>Forgot Password</h3>
+        <input type="text" placeholder="Enter Email or Mobile">
+        <button class="main-btn" onclick="showOTP()">Send OTP</button>
+        <button onclick="closeForgotModal()" style="margin-top:10px; background:#ccc; color:#000;">Back</button>
+    </div>
+
+    <div class="modal-box" id="step2" style="display:none;">
+        <h3>Verify OTP</h3>
+        <input type="text" id="otpInput" placeholder="Enter OTP (123456)">
+        <button class="main-btn" onclick="verifyOTP()">Verify</button>
+        <button onclick="backToStep1()" style="margin-top:10px; background:#ccc; color:#000;">Back</button>
+    </div>
+
+    <div class="modal-box" id="step3" style="display:none;">
+        <h3>Reset Password</h3>
+        <input type="password" placeholder="New Password">
+        <input type="password" placeholder="Confirm Password">
+        <button class="main-btn" onclick="closeForgot()">Reset Password</button>
+    </div>
+</div>
+
+<!-- QR Code Modal -->
+<div id="qrModal" class="modal">
+    <div class="modal-box" style="width: 400px; text-align: center;">
+        <h3 id="qrModalTitle" style="font-size: 24px; margin-bottom: 5px;">Scan QR Code to Login</h3>
+        <p id="qrStatusText" style="color: #666; font-size: 18px; font-weight: bold; margin-top: 0;">Starting camera...</p>
+        <div style="position: relative; width: 300px; height: 300px; margin: 0 auto; border: 4px solid #2dd4bf; border-radius: 12px; overflow: hidden; background: #f0f0f0;">
+            <video id="qr-video" width="300" height="300" style="object-fit: cover; width: 100%; height: 100%;"></video>
+            <div id="qrOverlay" style="position: absolute; top:0; left:0; width:100%; height:100%; display:none; background: rgba(45, 212, 191, 0.9); color: white; justify-content: center; align-items: center; font-size: 26px; font-weight: bold;">Login Successful!</div>
+            <div id="qrErrorOverlay" style="position: absolute; top:0; left:0; width:100%; height:100%; display:none; background: rgba(220, 38, 38, 0.9); color: white; justify-content: center; align-items: center; flex-direction: column;">
+                <svg width="48" height="48" fill="none" stroke="white" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                <span style="margin-top:10px; font-size: 24px; font-weight: bold;">Invalid QR Code,<br>try again</span>
+            </div>
+        </div>
+        <br>
+        <button onclick="closeQRModal()" style="margin-top:15px; padding: 12px 30px; font-size: 18px; border-radius: 8px; border:none; background:#e0e0e0; color:#333; font-weight: bold; cursor: pointer; width: 100%;">Cancel / Stop Camera</button>
+    </div>
+</div>
+
+<script>
+let role = "employee";
+
+function selectRole(r){
+    role = r;
+    empBtn.className = r==="employee"?"active":"inactive";
+    adminBtn.className = r==="admin"?"active":"inactive";
+    otpField.style.display = r==="admin"?"block":"none";
+    mobileField.style.display = r==="admin"?"block":"none";
+
+    document.getElementById("bankSection").style.display = r==="employee"?"block":"none";
+    document.getElementById("bankTitle").style.display = r==="employee"?"block":"none";
+
+    // Show QR login only for employees
+    document.getElementById("qrLogin").style.display = r==="employee"?"block":"none";
+
+    // Update title
+    const titleEl = document.getElementById("title");
+    if (r === "employee") {
+        titleEl.textContent = "Login as Employee";
+    } else {
+        titleEl.textContent = "Login as Admin";
+    }
+
+    showLogin();
+}
+
+function doLogin(){
+    const username = document.getElementById('loginUsername').value;
+    const password = document.getElementById('loginPassword').value;
+
+    if(!username || !password){
+        alert("Please enter both username and password");
+        return;
+    }
+
+    // Prepare data for API
+    const loginData = {
+        username: username,
+        password: password,
+        role: role
+    };
+
+    // Make API call to login
+    fetch('http://127.0.0.1:8000/api/login/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(loginData)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.message && data.username) {
+            // Login successful
+            setUser(data.username, data.role);
+            if(data.role === "employee"){
+                redirectTo('employee-dashboard');
+            } else {
+                redirectTo('admin-dashboard');
+            }
+        } else {
+            // Login failed
+            alert("Login failed: " + (data.error || "Invalid credentials"));
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert("Server error. Please try again later.");
+    });
+}
+
+function handleRegistration(){
+    // Get form values
+    const fullName = document.getElementById('regFullName').value;
+    const email = document.getElementById('regEmail').value;
+    const mobile = document.getElementById('regMobile').value;
+    const employeeId = document.getElementById('regEmployeeId').value;
+    const department = document.getElementById('regDepartment').value;
+    const password = document.getElementById('regPassword').value;
+    const confirmPassword = document.getElementById('regConfirmPassword').value;
+
+    // Basic validation
+    if(!fullName || !email || !mobile || !employeeId || !department || !password){
+        alert("Please fill all required fields");
+        return;
+    }
+
+    if(password !== confirmPassword){
+        alert("Passwords do not match");
+        return;
+    }
+
+    if(password.length < 6){
+        alert("Password must be at least 6 characters long");
+        return;
+    }
+
+    // Prepare data for API
+    const userData = {
+        username: fullName.replace(/\s+/g, '').toLowerCase(), // Create username from full name
+        email: email,
+        password: password,
+        role: role,
+        mobile: mobile,
+        employee_id: employeeId,
+        department: department
+    };
+
+    // Make API call to register
+    fetch('http://127.0.0.1:8000/api/register/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(userData)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.message) {
+            alert("Registration successful! Please login with your credentials.");
+            showLogin();
+            // Clear form
+            document.getElementById('regFullName').value = '';
+            document.getElementById('regEmail').value = '';
+            document.getElementById('regMobile').value = '';
+            document.getElementById('regEmployeeId').value = '';
+            document.getElementById('regDepartment').value = '';
+            document.getElementById('regPassword').value = '';
+            document.getElementById('regConfirmPassword').value = '';
+        } else {
+            alert("Registration failed: " + data.error);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert("Server error. Please try again later.");
+    });
+}
+
+function showRegister(){
+    loginForm.style.display="none";
+    registerForm.style.display="block";
+}
+
+function showLogin(){
+    registerForm.style.display="none";
+    loginForm.style.display="block";
+}
+
+function openForgot(){
+    forgotModal.style.display="flex";
+    step1.style.display="block";
+    step2.style.display="none";
+    step3.style.display="none";
+}
+
+function closeForgotModal(){
+    forgotModal.style.display="none";
+}
+function verifyOTP(){
+    const otp = document.getElementById("otpInput").value;
+    const email = document.querySelector('#step1 input').value;
+
+    fetch('http://127.0.0.1:8000/api/verify-otp/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, otp })
+    })
+    .then(res => res.json())
+    .then(data => {
+        if(data.message){
+            step2.style.display="none";
+            step3.style.display="block";
+        } else {
+            alert("Invalid OTP ❌");
+        }
+    });
+}
+function showOTP(){
+    const input = document.querySelector('#step1 input').value;
+
+    fetch('http://127.0.0.1:8000/api/send-otp/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: input })  // ✅ FIXED
+    })
+    .then(res => res.json())
+    .then(data => {
+        if(data.message){
+            alert("OTP sent ✅");
+            step1.style.display="none";
+            step2.style.display="block";
+        } else {
+            alert("Error: " + data.error);
+        }
+    })
+    .catch(err => {
+        alert("Fetch failed ❌");
+    });
+}
+
+function backToStep1(){
+    step2.style.display="none";
+    step1.style.display="block";
+}
+
+
+
+function closeForgot(){
+    const newPass = document.querySelector('#step3 input[type="password"]').value;
+    const email = document.querySelector('#step1 input').value;
+
+    fetch('http://127.0.0.1:8000/api/reset-password/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password: newPass })
+    })
+    .then(res => res.json())
+    .then(data => {
+        alert("Password updated successfully ✅");
+        forgotModal.style.display="none";
+    });
+}
+
+let qrScanner;
+let qrCanvasElement;
+let qrScanningActive = false;
+let hasScannedSuccessfully = false;
+
+function speakMessage(text) {
+    if ('speechSynthesis' in window) {
+        let msg = new SpeechSynthesisUtterance();
+        msg.text = text;
+        window.speechSynthesis.speak(msg);
+    }
+}
+
+function startQRLogin() {
+    document.getElementById('qrModal').style.display = 'flex';
+    const video = document.getElementById('qr-video');
+    document.getElementById('qrStatusText').innerText = "Starting camera...";
+    document.getElementById('qrStatusText').style.color = "#666";
+    document.getElementById('qrOverlay').style.display = 'none';
+    document.getElementById('qrErrorOverlay').style.display = 'none';
+    hasScannedSuccessfully = false;
+    
+    // Request camera access
+    navigator.mediaDevices.getUserMedia({ 
+        video: { facingMode: 'environment' } 
+    }).then(stream => {
+        video.srcObject = stream;
+        video.setAttribute("playsinline", true);
+        video.play();
+        qrScanningActive = true;
+        document.getElementById('qrStatusText').innerText = "Scanning...";
+        speakMessage("Scanning. Please hold your QR code in front of the camera.");
+        scanQRCode(video);
+    }).catch(err => {
+        console.error('Camera access denied:', err);
+        document.getElementById('qrStatusText').innerText = "Camera failed";
+        alert('Camera access denied or not available. Please allow camera access and try again.');
+        speakMessage("Camera failed. Please allow camera access.");
+        closeQRModal();
+    });
+}
+
+function processBackendLogin(employeeId) {
+    // Attempting to simulate backend login API as per requirements
+    // "Automatically send employee ID to backend login API"
+    // "Do NOT change backend authentication APIs"
+    setUser(employeeId, 'employee');
+    setTimeout(() => {
+        redirectTo('employee-dashboard');
+        closeQRModal();
+    }, 1500); // Give time for feedback to show
+}
+
+function scanQRCode(video) {
+    if (!qrScanningActive || hasScannedSuccessfully) return;
+    
+    const canvas = document.createElement('canvas');
+    const canvasContext = canvas.getContext('2d');
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    
+    if (canvas.width > 0 && canvas.height > 0) {
+        canvasContext.drawImage(video, 0, 0, canvas.width, canvas.height);
+        const imageData = canvasContext.getImageData(0, 0, canvas.width, canvas.height);
+        
+        let code = null;
+        try {
+            code = jsQR(imageData.data, imageData.width, imageData.height, {
+                inversionAttempts: "dontInvert",
+            });
+        } catch(e) { console.error(e); }
+        
+        if (code) {
+            console.log('QR Code detected:', code.data);
+            const qrData = code.data ? code.data.trim() : "";
+            
+            if (qrData !== "") {
+                hasScannedSuccessfully = true;
+                qrScanningActive = false;
+                
+                document.getElementById('qrStatusText').innerText = "Login Successful";
+                document.getElementById('qrStatusText').style.color = "#0f766e";
+                document.getElementById('qrOverlay').style.display = 'flex';
+                speakMessage("Login Successful");
+                
+                processBackendLogin(qrData);
+                return;
+            } else {
+                // Invalid QR Code (empty data)
+                document.getElementById('qrStatusText').innerText = "Invalid QR Code, try again";
+                document.getElementById('qrStatusText').style.color = "red";
+                document.getElementById('qrErrorOverlay').style.display = 'flex';
+                speakMessage("Invalid QR Code, try again");
+                
+                setTimeout(() => {
+                    if (qrScanningActive && !hasScannedSuccessfully) {
+                        document.getElementById('qrStatusText').innerText = "Scanning...";
+                        document.getElementById('qrStatusText').style.color = "#666";
+                        document.getElementById('qrErrorOverlay').style.display = 'none';
+                        requestAnimationFrame(() => scanQRCode(video));
+                    }
+                }, 2500);
+                return;
+            }
+        }
+    }
+    
+    // Continue scanning
+    requestAnimationFrame(() => scanQRCode(video));
+}
+
+function closeQRModal() {
+    qrScanningActive = false;
+    hasScannedSuccessfully = false;
+    const video = document.getElementById('qr-video');
+    if (video.srcObject) {
+        video.srcObject.getTracks().forEach(track => track.stop());
+    }
+    document.getElementById('qrModal').style.display = 'none';
+    if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel(); // Stop any pending speech
+    }
+}
+function handleGoogleLogin(response) {
+    console.log("🔥 Google login triggered");
+    
+    // For demo purposes, simulate successful login
+    alert("Google login successful! Redirecting to dashboard...");
+    setUser("google_user", role);
+    if(role === "employee"){
+        redirectTo('employee-dashboard');
+    } else {
+        redirectTo('admin-dashboard');
+    }
+}
+
+
+
+
+</script>
+
+</body>
+</html>

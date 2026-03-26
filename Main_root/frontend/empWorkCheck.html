@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Work Check</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="chatbot.css">
+<script src="navigation.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #2dd4bf;
+            --secondary-color: #0f766e;
+            --success-color: #26C6DA;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --light-bg: #eef7f5;
+            --dark-bg: #1e293b;
+            --card-bg: #ffffff;
+            --text-color: #1e293b;
+            --border-color: #e2e8f0;
+        }
+
+        body.dark-mode {
+            --card-bg: #2d3748;
+            --text-color: #e2e8f0;
+            --border-color: #4a5568;
+            background-color: var(--dark-bg);
+        }
+
+        body {
+            font-family: 'Poppins', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--light-bg);
+            color: var(--text-color);
+            line-height: 1.6;
+            transition: all 0.3s ease;
+        }
+
+        /* HEADER */
+        .header {
+            background: linear-gradient(135deg, #2dd4bf, #0f766e);
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            color: white;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .back-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid white;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-right: 15px;
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .header-right {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: white;
+            color: #0f766e;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .logout-btn {
+            background: rgba(239, 68, 68, 0.9);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+
+        .logout-btn:hover {
+            background: #dc2626;
+        }
+
+        /* MAIN CONTENT */
+        .main-content {
+            padding: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* STATS SECTION */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 25px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(38, 198, 218, 0.3);
+        }
+
+        .stat-card h3 {
+            font-size: 12px;
+            text-transform: uppercase;
+            opacity: 0.9;
+            margin-bottom: 10px;
+        }
+
+        .stat-number {
+            font-size: 32px;
+            font-weight: bold;
+        }
+
+        .stat-card.warning {
+            background: linear-gradient(135deg, var(--warning-color), #d97706);
+        }
+
+        .stat-card.success {
+            background: linear-gradient(135deg, var(--success-color), #059669);
+        }
+
+        .stat-card.danger {
+            background: linear-gradient(135deg, var(--danger-color), #dc2626);
+        }
+
+        /* CARD */
+        .card {
+            background: var(--card-bg);
+            border-radius: 8px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-header {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: var(--primary-color);
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 15px;
+        }
+
+        /* WORK CARDS GRID */
+        .work-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .work-card {
+            background: var(--card-bg);
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            padding: 20px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .work-card:hover {
+            border-color: var(--primary-color);
+            box-shadow: 0 8px 20px rgba(38, 198, 218, 0.2);
+            transform: translateY(-4px);
+        }
+
+        .work-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .work-card-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--primary-color);
+            flex: 1;
+        }
+
+        .work-priority {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .work-priority.high {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--danger-color);
+        }
+
+        .work-priority.medium {
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--warning-color);
+        }
+
+        .work-priority.low {
+            background: rgba(38, 198, 218, 0.2);
+            color: var(--primary-color);
+        }
+
+        .work-card-body {
+            margin-bottom: 15px;
+        }
+
+        .work-description {
+            color: #6b7280;
+            font-size: 14px;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+
+        .work-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 15px;
+            font-size: 13px;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #6b7280;
+        }
+
+        .meta-label {
+            font-weight: 600;
+            color: var(--text-color);
+        }
+
+        .work-card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 15px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-badge.pending {
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--warning-color);
+        }
+
+        .status-badge.in-progress {
+            background: rgba(59, 130, 246, 0.2);
+            color: #3b82f6;
+        }
+
+        .status-badge.completed {
+            background: rgba(34, 197, 94, 0.2);
+            color: #22c55e;
+        }
+
+        .update-btn {
+            padding: 8px 16px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+
+        .update-btn:hover {
+            background: var(--secondary-color);
+        }
+
+        /* NO WORK MESSAGE */
+        .no-work {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .no-work-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+        }
+
+        .no-work-text {
+            font-size: 18px;
+            color: #6b7280;
+            margin-bottom: 10px;
+        }
+
+        /* FILTER TABS */
+        .filter-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 10px 20px;
+            background: var(--light-bg);
+            border: 2px solid var(--border-color);
+            border-radius: 5px;
+            color: var(--text-color);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 13px;
+        }
+
+        .filter-btn.active {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        .filter-btn:hover {
+            border-color: var(--primary-color);
+        }
+
+        /* TABLE STYLES */
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        table thead {
+            background: var(--border-color);
+        }
+
+        table th {
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            color: var(--text-color);
+        }
+
+        table td {
+            padding: 12px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        table tbody tr:hover {
+            background: var(--border-color);
+            transition: background 0.2s;
+        }
+
+        /* MODAL */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal.show {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .modal-header h2 {
+            color: var(--primary-color);
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--text-color);
+            width: auto;
+            padding: 0;
+        }
+
+        /* ALERT */
+        .alert {
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+            border-left: 4px solid;
+        }
+
+        .alert.success {
+            background: rgba(34, 197, 94, 0.1);
+            color: #22c55e;
+            border-color: #22c55e;
+        }
+
+        .alert.warning {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning-color);
+            border-color: var(--warning-color);
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .main-content {
+                padding: 20px;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .work-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .filter-tabs {
+                flex-direction: column;
+            }
+
+            .filter-btn {
+                width: 100%;
+            }
+
+            table {
+                font-size: 12px;
+            }
+
+            table th,
+            table td {
+                padding: 8px;
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="navigation-icons.css">
+</head>
+<body>
+    <!-- HEADER -->
+    <div class="header">
+        <div style="display: flex; gap: 15px; align-items: center;">
+            <h1 style="margin: 0;">📋 Assigned Work</h1>
+        </div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-content">
+        <!-- STATS -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>Total Work Assigned</h3>
+                <div class="stat-number" id="totalWork">0</div>
+            </div>
+            <div class="stat-card warning">
+                <h3>Pending</h3>
+                <div class="stat-number" id="pendingWork">0</div>
+            </div>
+            <div class="stat-card">
+                <h3>In Progress</h3>
+                <div class="stat-number" id="inProgressWork">0</div>
+            </div>
+            <div class="stat-card success">
+                <h3>Completed</h3>
+                <div class="stat-number" id="completedWork">0</div>
+            </div>
+        </div>
+
+        <!-- MY WORK SECTION -->
+        <div class="card">
+            <div class="card-header">✨ My Assigned Work</div>
+
+            <!-- FILTER TABS -->
+            <div class="filter-tabs">
+                <button class="filter-btn active" onclick="filterWorkByStatus('all')">All Work</button>
+                <button class="filter-btn" onclick="filterWorkByStatus('Pending')">⏳ Pending</button>
+                <button class="filter-btn" onclick="filterWorkByStatus('In Progress')">⚙️ In Progress</button>
+                <button class="filter-btn" onclick="filterWorkByStatus('Completed')">✅ Completed</button>
+            </div>
+
+            <!-- WORK CARDS GRID -->
+            <div id="workCardsContainer" class="work-grid">
+                <!-- Work cards will be populated here -->
+            </div>
+
+            <!-- NO WORK MESSAGE -->
+            <div id="noWorkMessage" class="no-work" style="display: none;">
+                <div class="no-work-icon">📭</div>
+                <div class="no-work-text">No work assigned yet</div>
+                <div style="font-size: 13px; color: #9ca3af;">Check back later for updates!</div>
+            </div>
+        </div>
+
+        <!-- WORK SCHEDULE TABLE -->
+        <div class="card">
+            <div class="card-header">📅 Work Schedule</div>
+            <div class="table-container">
+                <table id="workTable">
+                    <thead>
+                        <tr>
+                            <th>Work Name</th>
+                            <th>Priority</th>
+                            <th>Deadline</th>
+                            <th>Status</th>
+                            <th>Days Left</th>
+                        </tr>
+                    </thead>
+                    <tbody id="workTableBody">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- UPDATE WORK MODAL -->
+    <div id="updateWorkModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Update Work Status</h2>
+                <button class="close-btn" onclick="closeModal('updateWorkModal')">&times;</button>
+            </div>
+            <form onsubmit="saveWorkStatus(event)">
+                <div style="margin-bottom: 20px;">
+                    <h3 id="modalWorkName" style="color: var(--primary-color); margin-bottom: 10px;"></h3>
+                    <p id="modalWorkDesc" style="color: #6b7280; font-size: 14px;"></p>
+                </div>
+
+                <div style="margin-bottom: 20px;">
+                    <label style="display: block; margin-bottom: 8px; font-weight: 500;">Current Status</label>
+                    <select id="workStatusSelect" required style="width: 100%; padding: 12px; border: 2px solid var(--border-color); border-radius: 5px; font-size: 14px; background: var(--card-bg); color: var(--text-color);">
+                        <option value="Pending">⏳ Pending</option>
+                        <option value="In Progress">⚙️ In Progress</option>
+                        <option value="Completed">✅ Completed</option>
+                    </select>
+                </div>
+
+                <div style="margin-bottom: 20px;">
+                    <label style="display: block; margin-bottom: 8px; font-weight: 500;">Work Notes (Optional)</label>
+                    <textarea id="workNotes" rows="3" placeholder="Add any notes about your progress..." style="width: 100%; padding: 12px; border: 2px solid var(--border-color); border-radius: 5px; font-size: 14px; background: var(--card-bg); color: var(--text-color); resize: vertical;"></textarea>
+                </div>
+
+                <div style="display: flex; gap: 10px;">
+                    <button type="submit" style="flex: 1; padding: 12px; background: var(--primary-color); color: white; border: none; border-radius: 5px; font-weight: 600; cursor: pointer;">Save Status</button>
+                    <button type="button" style="flex: 1; padding: 12px; background: var(--border-color); color: var(--text-color); border: none; border-radius: 5px; font-weight: 600; cursor: pointer;" onclick="closeModal('updateWorkModal')">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Data
+        let works = JSON.parse(localStorage.getItem('works')) || [];
+        let currentEmployee = null;
+        let selectedWorkId = null;
+        let filteredStatus = 'all';
+
+        // Initialize
+        function initialize() {
+            // Get current employee from localStorage or use sample data for preview
+            const urlParams = new URLSearchParams(window.location.search);
+            const empName = urlParams.get('employee') || localStorage.getItem('currentEmployeeName');
+            
+            // Use sample data for design preview if not logged in
+            currentEmployee = {
+                name: empName || 'Karthik Sundaram',
+                initial: (empName || 'Karthik Sundaram').charAt(0).toUpperCase(),
+                role: localStorage.getItem('currentEmployeeRole') || 'Cashier'
+            };
+
+            updateEmployeeInfo();
+            displayMyWork();
+            updateStats();
+            displayWorkTable();
+            
+            if (localStorage.getItem('theme') === 'dark') {
+                document.body.classList.add('dark-mode');
+                document.getElementById('themeToggle').textContent = '☀️';
+            }
+        }
+
+        // Update Employee Info
+        function updateEmployeeInfo() {
+            document.getElementById('employeeName').textContent = currentEmployee.name;
+            document.getElementById('employeeRole').textContent = currentEmployee.role;
+            document.getElementById('userAvatar').textContent = currentEmployee.initial;
+        }
+
+        // Get My Work
+        function getMyWork() {
+            return works.filter(work => work.assignedEmployees.includes(currentEmployee.name));
+        }
+
+        // Update Stats
+        function updateStats() {
+            const myWork = getMyWork();
+            const total = myWork.length;
+            const pending = myWork.filter(w => w.status === 'Pending').length;
+            const inProgress = myWork.filter(w => w.status === 'In Progress').length;
+            const completed = myWork.filter(w => w.status === 'Completed').length;
+
+            document.getElementById('totalWork').textContent = total;
+            document.getElementById('pendingWork').textContent = pending;
+            document.getElementById('inProgressWork').textContent = inProgress;
+            document.getElementById('completedWork').textContent = completed;
+        }
+
+        // Display My Work
+        function displayMyWork() {
+            const myWork = getMyWork();
+            let filteredWork = myWork;
+
+            if (filteredStatus !== 'all') {
+                filteredWork = myWork.filter(w => w.status === filteredStatus);
+            }
+
+            const container = document.getElementById('workCardsContainer');
+            const noWorkMsg = document.getElementById('noWorkMessage');
+
+            if (filteredWork.length === 0) {
+                container.style.display = 'none';
+                noWorkMsg.style.display = 'block';
+                return;
+            }
+
+            container.style.display = 'grid';
+            noWorkMsg.style.display = 'none';
+
+            container.innerHTML = filteredWork.map(work => {
+                const deadlineDate = new Date(work.deadline);
+                const today = new Date();
+                const daysLeft = Math.ceil((deadlineDate - today) / (1000 * 60 * 60 * 24));
+                const isOverdue = daysLeft < 0;
+
+                return `
+                    <div class="work-card">
+                        <div class="work-card-header">
+                            <div class="work-card-title">${work.name}</div>
+                            <span class="work-priority ${work.priority.toLowerCase()}">${work.priority}</span>
+                        </div>
+                        <div class="work-card-body">
+                            <div class="work-description">${work.description || 'No description'}</div>
+                            <div class="work-meta">
+                                <div class="meta-item">
+                                    <span class="meta-label">📅 Deadline:</span>
+                                    <span>${deadlineDate.toLocaleDateString()}</span>
+                                </div>
+                                <div class="meta-item">
+                                    <span class="meta-label">⏱️ Days Left:</span>
+                                    <span style="color: ${isOverdue ? 'var(--danger-color)' : 'var(--success-color)'};">
+                                        ${isOverdue ? '⚠️ Overdue (' + Math.abs(daysLeft) + ' days)' : daysLeft + ' days'}
+                                    </span>
+                                </div>
+                                <div class="meta-item">
+                                    <span class="meta-label">📌 Status:</span>
+                                    <span class="status-badge ${work.status.toLowerCase().replace(' ', '-')}">${work.status}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="work-card-footer">
+                            <span class="status-badge ${work.status.toLowerCase().replace(' ', '-')}">${work.status}</span>
+                            <button class="update-btn" onclick="openUpdateModal(${work.id})">Update Status</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Filter Work by Status
+        function filterWorkByStatus(status) {
+            filteredStatus = status;
+            
+            // Update active button
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            displayMyWork();
+        }
+
+        // Open Update Modal
+        function openUpdateModal(workId) {
+            selectedWorkId = workId;
+            const work = works.find(w => w.id === workId);
+            
+            if (!work) return;
+
+            document.getElementById('modalWorkName').textContent = work.name;
+            document.getElementById('modalWorkDesc').textContent = work.description;
+            document.getElementById('workStatusSelect').value = work.status;
+            document.getElementById('workNotes').value = '';
+
+            document.getElementById('updateWorkModal').classList.add('show');
+        }
+
+        // Close Modal
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('show');
+        }
+
+        // Save Work Status
+        function saveWorkStatus(event) {
+            event.preventDefault();
+
+            const work = works.find(w => w.id === selectedWorkId);
+            if (!work) return;
+
+            const newStatus = document.getElementById('workStatusSelect').value;
+            const notes = document.getElementById('workNotes').value;
+
+            work.status = newStatus;
+            if (notes) {
+                work.notes = notes;
+                work.lastUpdated = new Date().toISOString();
+            }
+
+            localStorage.setItem('works', JSON.stringify(works));
+
+            closeModal('updateWorkModal');
+            displayMyWork();
+            updateStats();
+            displayWorkTable();
+            showAlert('✅ Work status updated successfully!', 'success');
+        }
+
+        // Display Work Table
+        function displayWorkTable() {
+            const myWork = getMyWork().sort((a, b) => new Date(a.deadline) - new Date(b.deadline));
+            const tbody = document.getElementById('workTableBody');
+
+            tbody.innerHTML = myWork.map(work => {
+                const deadlineDate = new Date(work.deadline);
+                const today = new Date();
+                const daysLeft = Math.ceil((deadlineDate - today) / (1000 * 60 * 60 * 24));
+
+                return `
+                    <tr>
+                        <td><strong>${work.name}</strong></td>
+                        <td><span class="work-priority ${work.priority.toLowerCase()}">${work.priority}</span></td>
+                        <td>${deadlineDate.toLocaleDateString()}</td>
+                        <td><span class="status-badge ${work.status.toLowerCase().replace(' ', '-')}">${work.status}</span></td>
+                        <td style="color: ${daysLeft < 0 ? 'var(--danger-color)' : 'var(--success-color)'}; font-weight: 600;">
+                            ${daysLeft < 0 ? '⚠️ ' + Math.abs(daysLeft) + 'd' : daysLeft + 'd'}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Theme Toggle
+        function toggleTheme() {
+            document.body.classList.toggle('dark-mode');
+            const isDark = document.body.classList.contains('dark-mode');
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+            document.getElementById('themeToggle').textContent = isDark ? '☀️' : '🌙';
+        }
+
+    <script src="navigation.js"></script>
+    <script>
+        let works = [];
+        let currentEmployee = null;
+        let selectedWorkId = null;
+        let filteredStatus = 'all';
+
+        async function initialize() {
+            try {
+                const user = getUser();
+                if (!user) {
+                    redirectTo('login');
+                    return;
+                }
+
+                const employeeData = await fetchEmployeeData(user.username);
+                if (!employeeData) {
+                    showAlert('Failed to load employee data', 'warning');
+                    return;
+                }
+
+                currentEmployee = {
+                    id: employeeData.id,
+                    name: employeeData.username || 'Employee',
+                    initial: (employeeData.username || 'E').charAt(0).toUpperCase(),
+                    role: employeeData.role || 'Employee',
+                    employee_id: employeeData.employee_id
+                };
+
+                updateEmployeeInfo();
+                await loadEmployeeWork();
+                updateStats();
+                displayMyWork();
+                displayWorkTable();
+            } catch (error) {
+                console.error('Initialization error:', error);
+                showAlert('Failed to initialize page', 'warning');
+            }
+
+            if (localStorage.getItem('theme') === 'dark') {
+                document.body.classList.add('dark-mode');
+            }
+        }
+
+        async function loadEmployeeWork() {
+            try {
+                const response = await fetch(`http://127.0.0.1:8000/api/work/employee/?username=${currentEmployee.name}`);
+                if (!response.ok) throw new Error('Failed to fetch work');
+                const data = await response.json();
+                
+                if (data.work && data.work.length > 0) {
+                    works = data.work.map(work => ({
+                        id: work.id,
+                        name: work.title,
+                        description: work.description,
+                        status: work.status.charAt(0).toUpperCase() + work.status.slice(1).replace('_', ' '),
+                        priority: work.priority.charAt(0).toUpperCase() + work.priority.slice(1),
+                        deadline: work.deadline || new Date().toISOString().split('T')[0],
+                        assignedBy: work.assigned_by,
+                        remarks: work.remarks
+                    }));
+                } else {
+                    works = [];
+                }
+            } catch (error) {
+                console.error('Error loading work:', error);
+                works = [];
+            }
+        }
+
+        function updateEmployeeInfo() {
+            if (document.getElementById('employeeName')) {
+                document.getElementById('employeeName').textContent = currentEmployee.name;
+            }
+            if (document.getElementById('employeeRole')) {
+                document.getElementById('employeeRole').textContent = currentEmployee.role;
+            }
+            if (document.getElementById('userAvatar')) {
+                document.getElementById('userAvatar').textContent = currentEmployee.initial;
+            }
+        }
+
+        function updateStats() {
+            const total = works.length;
+            const pending = works.filter(w => w.status.includes('Pending')).length;
+            const inProgress = works.filter(w => w.status.includes('Progress')).length;
+            const completed = works.filter(w => w.status.includes('Completed')).length;
+
+            document.getElementById('totalWork').textContent = total;
+            document.getElementById('pendingWork').textContent = pending;
+            document.getElementById('inProgressWork').textContent = inProgress;
+            document.getElementById('completedWork').textContent = completed;
+        }
+
+        function displayMyWork() {
+            let filteredWork = works;
+            if (filteredStatus !== 'all') {
+                filteredWork = works.filter(w => w.status.includes(filteredStatus));
+            }
+
+            const container = document.getElementById('workCardsContainer');
+            const noWorkMsg = document.getElementById('noWorkMessage');
+
+            if (filteredWork.length === 0) {
+                container.style.display = 'none';
+                noWorkMsg.style.display = 'block';
+                return;
+            }
+
+            container.style.display = 'grid';
+            noWorkMsg.style.display = 'none';
+
+            container.innerHTML = filteredWork.map(work => {
+                const deadlineDate = new Date(work.deadline);
+                const today = new Date();
+                const daysLeft = Math.ceil((deadlineDate - today) / (1000 * 60 * 60 * 24));
+                const isOverdue = daysLeft < 0;
+
+                return `
+                    <div class="work-card">
+                        <div class="work-card-header">
+                            <div class="work-card-title">${work.name}</div>
+                            <span class="work-priority ${work.priority.toLowerCase()}">${work.priority}</span>
+                        </div>
+                        <div class="work-card-body">
+                            <div class="work-description">${work.description || 'No description'}</div>
+                            <div class="work-meta">
+                                <div class="meta-item">
+                                    <span class="meta-label">📅 Deadline:</span>
+                                    <span>${deadlineDate.toLocaleDateString()}</span>
+                                </div>
+                                <div class="meta-item">
+                                    <span class="meta-label">⏱️ Days Left:</span>
+                                    <span style="color: ${isOverdue ? 'var(--danger-color)' : 'var(--success-color)'};">
+                                        ${isOverdue ? '⚠️ Overdue (' + Math.abs(daysLeft) + ' days)' : daysLeft + ' days'}
+                                    </span>
+                                </div>
+                                <div class="meta-item">
+                                    <span class="meta-label">📌 Status:</span>
+                                    <span class="status-badge ${work.status.toLowerCase().replace(' ', '-')}">${work.status}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="work-card-footer">
+                            <span class="status-badge ${work.status.toLowerCase().replace(' ', '-')}">${work.status}</span>
+                            <button class="update-btn" onclick="openUpdateModal(${work.id})">Update Status</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function displayWorkTable() {
+            const tbody = document.getElementById('workTableBody');
+            if (works.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 20px;">No work assigned yet</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = works.map(work => {
+                const deadlineDate = new Date(work.deadline);
+                const today = new Date();
+                const daysLeft = Math.ceil((deadlineDate - today) / (1000 * 60 * 60 * 24));
+
+                return `
+                    <tr>
+                        <td>${work.name}</td>
+                        <td><span class="work-priority ${work.priority.toLowerCase()}">${work.priority}</span></td>
+                        <td>${deadlineDate.toLocaleDateString()}</td>
+                        <td><span class="status-badge ${work.status.toLowerCase().replace(' ', '-')}">${work.status}</span></td>
+                        <td style="color: ${daysLeft < 0 ? 'var(--danger-color)' : daysLeft < 3 ? 'var(--warning-color)' : 'var(--success-color)'};">
+                            ${daysLeft < 0 ? '⚠️ ' + Math.abs(daysLeft) + ' days overdue' : daysLeft + ' days'}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function filterWorkByStatus(status) {
+            filteredStatus = status;
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            displayMyWork();
+        }
+
+        function openUpdateModal(workId) {
+            selectedWorkId = workId;
+            const work = works.find(w => w.id === workId);
+            if (!work) return;
+
+            document.getElementById('modalWorkName').textContent = work.name;
+            document.getElementById('modalWorkDesc').textContent = work.description;
+            const statusMap = {'Pending': 'pending', 'In Progress': 'in_progress', 'Completed': 'completed', 'On Hold': 'on_hold'};
+            document.getElementById('workStatusSelect').value = statusMap[work.status] || 'pending';
+            document.getElementById('workNotes').value = work.remarks || '';
+            document.getElementById('updateWorkModal').classList.add('show');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('show');
+        }
+
+        async function saveWorkStatus(event) {
+            event.preventDefault();
+            const work = works.find(w => w.id === selectedWorkId);
+            if (!work) return;
+
+            try {
+                const response = await fetch(`http://127.0.0.1:8000/api/work/update/${selectedWorkId}/`, {
+                    method: 'PUT',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({status: document.getElementById('workStatusSelect').value, remarks: document.getElementById('workNotes').value})
+                });
+
+                if (!response.ok) throw new Error('Failed to update');
+                showAlert('✅ Work status updated!', 'success');
+                closeModal('updateWorkModal');
+                await loadEmployeeWork();
+                updateStats();
+                displayMyWork();
+                displayWorkTable();
+            } catch (error) {
+                showAlert('❌ Failed to update work status', 'warning');
+            }
+        }
+
+        function toggleTheme() {
+            document.body.classList.toggle('dark-mode');
+            localStorage.setItem('theme', document.body.classList.contains('dark-mode') ? 'dark' : 'light');
+        }
+
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                clearUser();
+                redirectTo('login');
+            }
+        }
+
+        function showAlert(message, type) {
+            const alert = document.createElement('div');
+            alert.className = `alert ${type}`;
+            alert.textContent = message;
+            document.querySelector('.main-content').insertBefore(alert, document.querySelector('.main-content').firstChild);
+            setTimeout(() => alert.remove(), 3000);
+        }
+
+        const themeBtn = document.getElementById('themeToggle');
+        if (themeBtn) themeBtn.addEventListener('click', toggleTheme);
+
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) event.target.classList.remove('show');
+        }
+
+        window.addEventListener('load', initialize);
+    </script>
+    <!-- CHATBOT -->
+<div id="chatbot-container"></div>
+
+<script>
+fetch("chatbot.html")
+.then(res => res.text())
+.then(data => {
+    document.getElementById("chatbot-container").innerHTML = data;
+});
+</script>
+
+<script src="chatbot.js"></script>
+<script src="navigation-icons.js"></script>
+
+</body>
+</html>

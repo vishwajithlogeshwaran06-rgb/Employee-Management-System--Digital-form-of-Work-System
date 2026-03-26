@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Employee Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+<script src="navigation.js"></script>
+<link rel="stylesheet" href="chatbot.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+body{
+    margin:0;
+    font-family:'Poppins',sans-serif;
+    background:#eef7f5;
+}
+
+/* Header */
+.header{
+    background:linear-gradient(135deg,#2dd4bf,#0f766e);
+    color:white;
+    padding:20px 40px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.profile{
+    width:45px;
+    height:45px;
+    border-radius:50%;
+    background:white;
+    color:#0f766e;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-weight:bold;
+}
+
+/* Layout */
+.main{
+    display:flex;
+    height:calc(100vh - 80px);
+}
+
+/* Sidebar */
+.sidebar{
+    width:260px;
+    background:white;
+    padding:20px;
+    border-right:2px solid #2dd4bf;
+    overflow-y:auto;
+}
+
+.sidebar h3{
+    color:#0f766e;
+    margin-bottom:15px;
+    font-size:14px;
+    text-transform:uppercase;
+    letter-spacing:1px;
+}
+
+.menu-item{
+    padding:12px 15px;
+    margin-bottom:10px;
+    border-radius:8px;
+    cursor:pointer;
+    border:1px solid #2dd4bf;
+    color:#0f766e;
+    font-weight:500;
+    transition:0.3s;
+}
+.menu-item i{
+    margin-right:8px;
+}
+
+.menu-item:hover{
+    background:#2dd4bf;
+    color:white;
+}
+
+/* Center Content */
+.content{
+    flex:1;
+    display:flex;
+    justify-content:center;   /* horizontal center */
+    align-items:center;       /* vertical center */
+    padding:20px;
+}   
+.content-box{
+    background:white;
+    border-radius:12px;
+    border:2px solid #2dd4bf;
+    box-shadow:0 8px 20px rgba(0,0,0,0.1);
+    padding:40px;
+    text-align:center;
+    max-width:600px;
+}
+
+.content-box h2{
+    color:#0f766e;
+    margin-bottom:15px;
+}
+
+.content-box p{
+    color:#555;
+    line-height:1.6;
+}
+
+/* Profile Dropdown */
+.profile-container{
+    position:relative;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    cursor:pointer;
+}
+
+.dropdown-arrow{
+    color:white;
+    font-size:18px;
+    transition:0.3s;
+}
+
+.profile-container.active .dropdown-arrow{
+    transform:rotate(180deg);
+}
+
+.dropdown-menu{
+    display:none;
+    position:absolute;
+    top:60px;
+    right:0;
+    background:white;
+    border-radius:8px;
+    box-shadow:0 8px 20px rgba(0,0,0,0.15);
+    z-index:1000;
+    min-width:150px;
+    overflow:hidden;
+}
+
+.profile-container.active .dropdown-menu{
+    display:block;
+}
+
+.dropdown-item{
+    padding:12px 20px;
+    color:#0f766e;
+    cursor:pointer;
+    border:none;
+    background:none;
+    width:100%;
+    text-align:left;
+}
+
+.dropdown-item:hover{
+    background:#f0f0f0;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="header">
+    <h2> EMPLOYEE DASHBOARD</h2>
+    <div class="profile-container" onclick="toggleDropdown(event)">
+        <div class="profile" id="profileInitial">E</div>
+        <span class="dropdown-arrow">▼</span>
+        <div class="dropdown-menu">
+            <button class="dropdown-item" onclick="redirectTo('employee-profile')">👤 Profile</button>
+            <button class="dropdown-item" onclick="redirectTo('login')">🚪 Logout</button>
+        </div>
+    </div>
+</div>
+<div class="main">
+
+    <div class="sidebar">
+        <h3>📊 Menu</h3>
+
+        <div class="menu-item" onclick="redirectTo('emp-attendence')">
+            <i class="fa-solid fa-calendar-check"></i> Mark Attendance
+        </div>
+
+        <div class="menu-item" onclick="redirectTo('work-check')">
+            <i class="fa-solid fa-briefcase"></i> Assigned Work
+        </div>
+
+        <div class="menu-item" onclick="redirectTo('salary')">
+            <i class="fa-solid fa-money-bill-wave"></i> Salary & Payroll
+        </div>
+
+        <div class="menu-item" onclick="redirectTo('leave')">
+            <i class="fa-solid fa-plane-departure"></i> Leave Request
+        </div>
+
+        <div class="menu-item" onclick="redirectTo('documents')">
+            <i class="fa-solid fa-file-lines"></i> Documents
+        </div>
+
+        <div class="menu-item" onclick="redirectTo('notifications-emp')">
+            <i class="fa-solid fa-bell"></i> Notifications
+        </div>
+
+        <div class="menu-item" onclick="redirectTo('help')">
+            <i class="fa-solid fa-circle-question"></i> Help & Support
+        </div>
+
+        <div class="menu-item" onclick="redirectTo('feedback')">
+            <i class="fa-solid fa-star"></i> Feedback
+        </div>
+    </div>
+
+    <!-- ✅ MOVE THIS OUT -->
+    <div class="content">
+        <div class="content-box">
+            <h2>Welcome Employee</h2>
+            <p>Select a module from the left menu.</p>
+        </div>
+    </div>
+
+</div>
+
+
+<script>
+function toggleDropdown(event){
+    event.stopPropagation();
+    event.currentTarget.classList.toggle('active');
+}
+
+document.addEventListener('click', ()=>{
+    document.querySelector('.profile-container')?.classList.remove('active');
+});
+</script>
+<div id="chatbot-container"></div>
+<script>
+fetch("chatbot.html")
+.then(res => res.text())
+.then(data => {
+    document.getElementById("chatbot-container").innerHTML = data;
+
+    const script = document.createElement("script");
+    script.src = "chatbot.js";
+    document.body.appendChild(script);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!-- CHATBOT ICON -->
+<div id="chatbot-icon"
+     onclick="toggleChatbot()"
+     onmouseover="showTooltip()"
+     onmouseout="hideTooltip()">
+    💬
+    <div id="tooltip">Welcome! How may I help you?</div>
+</div>
+
+<!-- CHATBOT BOX -->
+<div id="chatbot-box" style="display:none;">
+
+    <div class="chat-header">
+        <span id="chat-title">🤖 Assistant</span>
+
+        <select id="language" onchange="changeLanguage()">
+            <option value="en">EN</option>
+            <option value="ta">தமிழ்</option>
+            <option value="hi">हिंदी</option>
+        </select>
+    </div>
+
+    <!-- EMPTY (JS WILL FILL) -->
+    <div id="chat-content"></div>
+
+    <!-- QUICK OPTIONS -->
+    <!-- <div class="chat-options">
+        <button onclick="quickAsk('attendance')" id="btn-attendance"></button>
+        <button onclick="quickAsk('checkin')" id="btn-checkin"></button>
+        <button onclick="quickAsk('help')" id="btn-help"></button>
+    </div> -->
+    <div id="suggestion-bar"></div>
+    <!-- INPUT -->
+    <div class="chat-input">
+        <input id="user-input"
+               type="text"
+               placeholder="Type your message..."
+               onkeydown="if(event.key==='Enter') sendMessage()">
+        <button onclick="sendMessage()">Send</button>
+    </div>
+
+</div>

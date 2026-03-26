@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Admin - Employee Documents (Admin View)</title>
+	<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+	<script src="navigation.js"></script>
+	<link rel="stylesheet" href="chatbot.css">
+	<style>
+		body{
+    font-family:'Poppins',sans-serif;
+    margin:0;
+    background: linear-gradient(120deg,#0f172a,#0f766e);
+    color:#0f172a;
+}
+		.container{
+    max-width:1150px;
+    margin:40px auto;
+    background: rgba(255,255,255,0.95);
+    backdrop-filter: blur(10px);
+    border-radius:16px;
+    overflow:hidden;
+    box-shadow:0 20px 60px rgba(0,0,0,0.2);
+}
+		.topbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:22px 28px;
+    background: linear-gradient(90deg,#1e293b,#0f766e);
+    color:white;
+}
+
+.topbar h1{
+    font-size:22px;
+    letter-spacing:0.5px;
+}
+		.content{display:flex;gap:24px;padding:28px;background:linear-gradient(180deg,#f7fffd,#f1fdfb)}
+		.search-panel{
+    width:320px;
+    background: rgba(255,255,255,0.9);
+    border-radius:12px;
+    padding:18px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.08);
+}
+		.search-panel h3{margin:0 0 10px 0;color:#0f766e}
+		.form-group{margin-bottom:12px}
+		.form-group label{display:block;font-size:13px;color:#234;margin-bottom:6px}
+		.form-group input{width:100%;padding:10px;border:1px solid #ddd;border-radius:8px}
+		.btn{display:inline-block;padding:10px 14px;background:#2dd4bf;color:white;border:none;border-radius:8px;cursor:pointer}
+		.results-panel{flex:1}
+		.employee-card{background:white;border-radius:10px;padding:16px;border:1px solid rgba(15,118,110,0.06);margin-bottom:18px}
+		.employee-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+		.doc-card{
+    background:white;
+    border-radius:14px;
+    padding:18px;
+    text-align:center;
+    border:1px solid rgba(0,0,0,0.05);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:10px;
+    transition:0.3s ease;
+}
+
+.doc-card:hover{
+    transform: translateY(-6px);
+    box-shadow:0 15px 30px rgba(0,0,0,0.15);
+}
+		.doc-icon{
+    width:70px;
+    height:70px;
+    border-radius:14px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background: linear-gradient(135deg,#d1fae5,#99f6e4);
+    font-size:30px;
+}
+		.doc-name{font-weight:600;color:#0f766e}
+		.doc-actions{display:flex;gap:8px;margin-top:auto}
+		.view{background:#6c757d;color:white;padding:8px 12px;border-radius:8px;border:none;cursor:pointer}
+		.download{background:#2dd4bf;color:white;padding:8px 12px;border-radius:8px;border:none;cursor:pointer}
+		.muted{color:#6c757d;font-size:13px}
+		.hint{font-size:13px;color:#0f766e;margin-bottom:8px}
+		.status{
+    padding:4px 10px;
+    border-radius:20px;
+    font-size:12px;
+    font-weight:600;
+}
+
+.status.pending{
+    background:#fef3c7;
+    color:#92400e;
+}
+
+.status.approved{
+    background:#d1fae5;
+    color:#0f766e;
+}
+
+.status.rejected{
+    background:#fee2e2;
+    color:#991b1b;
+}
+button{
+    transition:0.2s ease;
+}
+
+button:hover{
+    transform:scale(1.05);
+}
+	</style>
+	<link rel="stylesheet" href="navigation-icons.css">
+</head>
+<body>
+	<div class="container">
+		<div class="topbar">
+			<h1>Admin • Employee Documents</h1>
+			<div>
+				<button class="btn" onclick="redirectTo('admin-dashboard')">← Back to Admin</button>
+			</div>
+		</div>
+
+		<div class="content">
+			<div class="search-panel">
+				<h3>Search Employee</h3>
+				<div class="form-group">
+					<label for="empId">Employee ID</label>
+					<input id="empId" placeholder="EMP001">
+				</div>
+				<div class="form-group">
+					<label for="empName">Employee Name</label>
+				<input id="empName" placeholder="Search by employee name...">
+				</div>
+				<div style="display:flex;gap:8px">
+					<button class="btn" onclick="searchEmployee()">Search</button>
+					<button class="btn" onclick="listAll()">List All</button>
+				</div>
+				<p class="hint">Select an employee to view uploaded documents, payslips and attendance reports.</p>
+			</div>
+
+			<div class="results-panel">
+				<div id="employeeInfo" class="employee-card" style="display:none">
+					<div id="employeeSummary"></div>
+				</div>
+
+				<div id="documentsSection" class="employee-card" style="display:none">
+					<h3 style="margin-top:0;color:#0f766e">Documents & Exports</h3>
+					<div id="documentsGrid" class="employee-grid"></div>
+				</div>
+
+				<div id="noResults" class="employee-card muted" style="display:none">No employee selected. Use search or List All.</div>
+			</div>
+		</div>
+	</div>
+
+	<script src="navigation.js"></script>
+	<script>
+		// Employees loaded from database dynamically
+		let employees = {};
+
+		// Load all employees from database
+		async function loadEmployeesFromDatabase() {
+			const employeeList = await fetchAllEmployees();
+			employees = {};
+			if (employeeList && employeeList.length > 0) {
+				employeeList.forEach(emp => {
+					employees[emp.employee_id] = {
+						id: emp.employee_id,
+						name: emp.username,
+						department: emp.department || 'N/A',
+						position: emp.role || 'Employee',
+						documents: [
+							{name:'ID Card',type:'id',icon:'🆔'},
+							{name:'Resume',type:'resume',icon:'📄'}
+						]
+					};
+				});
+			}
+		}
+
+		document.addEventListener('DOMContentLoaded', loadEmployeesFromDatabase);
+
+		function listAll(){
+			// show first employee from database
+			const id = Object.keys(employees)[0];
+			if(id) showEmployee(employees[id]);
+		}
+
+		function searchEmployee(){
+			const id = (document.getElementById('empId').value||'').trim().toUpperCase();
+			const name = (document.getElementById('empName').value||'').trim().toLowerCase();
+			let found = null;
+			if(id && employees[id]) found = employees[id];
+			else if(name){
+				for(const e of Object.values(employees)) if(e.name.toLowerCase().includes(name)){found=e;break}
+			}
+			if(found){
+				// try to merge stored documents under key employeeDocuments_<ID>
+				const stored = localStorage.getItem(`employeeDocuments_${found.id}`);
+				if(stored){
+					try{const p=JSON.parse(stored); if(p.documentsList) found.documents = p.documentsList; else if(p.documents) found.documents = Object.keys(p.documents).map(k=>({name:k,type:k.toLowerCase().replace(/\s+/g,'_'),icon:'📄'}));}catch(e){console.warn(e)}
+				}
+				showEmployee(found);
+			} else {
+				alert('Employee not found');
+				clearView();
+			}
+		}
+
+		function showEmployee(emp){
+			document.getElementById('noResults').style.display='none';
+			const info = document.getElementById('employeeSummary');
+			info.innerHTML = `<div style="display:flex;justify-content:space-between;gap:16px;align-items:center"><div>
+				<div style="font-weight:700;color:#0f766e">${emp.name} <span style='font-weight:600;color:#6c757d'>(${emp.id})</span></div>
+				<div class='muted'>${emp.position} — ${emp.department}</div>
+			</div><div class='muted'>Last updated: ${new Date().toLocaleString()}</div></div>`;
+			document.getElementById('employeeInfo').style.display='block';
+			renderDocuments(emp);
+		}
+
+		function clearView(){
+			document.getElementById('employeeInfo').style.display='none';
+			document.getElementById('documentsSection').style.display='none';
+			document.getElementById('noResults').style.display='block';
+		}
+
+		function renderDocuments(emp){
+			const grid = document.getElementById('documentsGrid');
+			const docs = emp.documents||[];
+			grid.innerHTML = docs.map(d=>`
+<div class="doc-card">
+    <div class="doc-icon">${d.icon||'📄'}</div>
+    <div class="doc-name">${d.name}</div>
+
+    <div class="muted">
+        Status: <span id="status-${d.name}">Pending</span>
+    </div>
+
+    <div class="doc-actions">
+        <button class="view" onclick="viewDocument('${emp.id}','${d.type||d.name}')">View</button>
+        <button class="download" onclick="downloadDocument('${emp.id}','${d.type||d.name}')">Download</button>
+    </div>
+
+    <div class="doc-actions">
+        <button style="background:green;color:white" onclick="approveDoc('${d.name}')">Approve</button>
+        <button style="background:red;color:white" onclick="rejectDoc('${d.name}')">Reject</button>
+    </div>
+</div>
+`).join('');
+setTimeout(()=>{
+    docs.forEach(d=>{
+        let status = localStorage.getItem("doc_"+d.name);
+        if(status){
+            let el = document.getElementById("status-"+d.name);
+            if(el){
+                el.innerText = status;
+
+                if(status === "Approved"){
+    el.innerText = status;
+    el.className = "status approved";
+}
+else if(status === "Rejected"){
+    el.innerText = status;
+    el.className = "status rejected";
+}
+            }
+        }
+    });
+},100);
+			// payslip and attendance cards
+			grid.innerHTML += `<div class="doc-card">
+				<div class="doc-icon">💰</div>
+				<div class="doc-name">Payslip</div>
+				<div class="muted">Exportable</div>
+				<div class="doc-actions">
+					<button class="view" onclick="viewPayslip('${emp.id}')">View</button>
+					<button class="download" onclick="downloadPayslip('${emp.id}')">Download</button>
+				</div>
+			</div>`;
+
+			grid.innerHTML += `<div class="doc-card">
+				<div class="doc-icon">📊</div>
+				<div class="doc-name">Attendance Report</div>
+				<div class="muted">Exportable</div>
+				<div class="doc-actions">
+					<button class="view" onclick="viewAttendance('${emp.id}')">View</button>
+					<button class="download" onclick="downloadAttendance('${emp.id}')">Download</button>
+				</div>
+			</div>`;
+
+			document.getElementById('documentsSection').style.display='block';
+		}
+
+		// viewing/downloading (demo implementations similar to admin_documents)
+		function viewDocument(empId, docType){
+			const stored = localStorage.getItem(`employeeDocuments_${empId}`);
+			if(stored){try{const p=JSON.parse(stored); if(p.files && p.files[docType]){openBlobFromData(p.files[docType].content,p.files[docType].mime,`${docType}_${empId}`); return;}}catch(e){console.warn(e)}}
+			alert(`Viewing ${docType} for ${empId}`);
+		}
+		function downloadDocument(empId, docType){
+			const stored = localStorage.getItem(`employeeDocuments_${empId}`);
+			if(stored){try{const p=JSON.parse(stored); if(p.files && p.files[docType]){triggerDownload(p.files[docType].content,p.files[docType].mime,`${docType}_${empId}`);return}}catch(e){console.warn(e)}}
+			triggerDownload(`Document: ${docType}\nEmployee: ${empId}`,'text/plain',`${docType}_${empId}.txt`);
+		}
+		function viewPayslip(empId){const csv=`Employee ID,${empId}\nMonth,January\nBasic,50000\nAllowances,5000\nDeductions,2000\nNet Pay,53000`;openBlobFromData(csv,'text/csv',`payslip_${empId}.csv`)}
+		function downloadPayslip(empId){const csv=`Employee ID,${empId}\nMonth,January\nBasic,50000\nAllowances,5000\nDeductions,2000\nNet Pay,53000`;triggerDownload(csv,'text/csv',`payslip_${empId}.csv`)}
+		function viewAttendance(empId){const csv=`Employee ID,${empId}\nDate,Status\n2026-01-01,Present\n2026-01-02,Absent\n2026-01-03,Present`;openBlobFromData(csv,'text/csv',`attendance_${empId}.csv`)}
+		function downloadAttendance(empId){const csv=`Employee ID,${empId}\nDate,Status\n2026-01-01,Present\n2026-01-02,Absent\n2026-01-03,Present`;triggerDownload(csv,'text/csv',`attendance_${empId}.csv`)}
+
+		// helpers
+		function triggerDownload(data,mime,filename){const blob=new Blob([data],{type:mime});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url)}
+		function openBlobFromData(data,mime,filename){const blob=new Blob([data],{type:mime});const url=URL.createObjectURL(blob);window.open(url,'_blank');setTimeout(()=>URL.revokeObjectURL(url),2000)}
+
+		// start state
+		clearView();
+		function approveDoc(name){
+    document.getElementById("status-"+name).innerText = "Approved";
+    document.getElementById("status-"+name).style.color = "green";
+    localStorage.setItem("doc_"+name, "Approved");
+}
+
+function rejectDoc(name){
+    document.getElementById("status-"+name).innerText = "Rejected";
+    document.getElementById("status-"+name).style.color = "red";
+    localStorage.setItem("doc_"+name, "Rejected");
+}
+	</script>
+	<!-- ADMIN CHATBOT -->
+<div id="chatbot-container"></div>
+
+<script>
+fetch("./chatbot.html")
+.then(res => res.text())
+.then(data => {
+    document.getElementById("chatbot-container").innerHTML = data;
+
+    let script = document.createElement("script");
+    script.src = "chatbot-admin.js";
+    document.body.appendChild(script);
+
+    setTimeout(()=>{
+        localStorage.setItem("role","admin");
+        document.body.classList.add("admin-mode");
+    },200);
+});
+</script>
+<script src="navigation-icons.js"></script>
+</body>
+</html>
+

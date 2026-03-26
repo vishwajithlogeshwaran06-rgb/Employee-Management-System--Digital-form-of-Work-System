@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Admin Payroll Processing</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+<script src="navigation.js"></script>
+<link rel="stylesheet" href="chatbot.css">
+
+<style>
+body{
+    margin:0;
+    font-family:'Poppins',sans-serif;
+    background:#eef7f5;
+}
+.header{
+    background:linear-gradient(135deg,#2dd4bf,#0f766e);
+    color:white;
+    padding:20px 40px;
+}
+.container{
+    padding:30px 50px;
+}
+.card{
+    background:white;
+    border-radius:12px;
+    padding:25px;
+    margin-bottom:20px;
+    box-shadow:0 8px 20px rgba(0,0,0,0.1);
+}
+.title{
+    color:#0f766e;
+    font-weight:600;
+    margin-bottom:15px;
+}
+.row{
+    display:flex;
+    justify-content:space-between;
+    margin:8px 0;
+}
+button{
+    padding:12px 20px;
+    border:none;
+    border-radius:6px;
+    cursor:pointer;
+    background:#2dd4bf;
+    color:white;
+    font-weight:600;
+    margin-right:10px;
+}
+.secondary{
+    background:#0f766e;
+}
+.success{ color:green; font-weight:600; }
+.locked{ color:red; font-weight:600; }
+select, input{
+    padding:10px;
+    border-radius:6px;
+    border:1px solid #ccc;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+    <h2>Admin Payroll Processing</h2>
+</div>
+
+<div class="container">
+
+<!-- Payroll Summary -->
+<div class="card">
+    <div class="title">Payroll Summary</div>
+    <div class="row"><span>Month</span>
+        <span>
+            <input type="month" id="payMonth">
+        </span>
+    </div>
+    <div class="row"><span>Total Employees</span><span><b>35</b></span></div>
+    <div class="row"><span>Total Gross Salary</span><span><b>₹ 8,75,000</b></span></div>
+    <div class="row"><span>Status</span><span id="statusText">Not Processed</span></div>
+</div>
+
+<!-- Payroll Actions -->
+<div class="card">
+    <div class="title">Payroll Actions</div>
+    <button onclick="processPayroll()">Process Salary</button>
+    <button onclick="generatePayslips()">Generate Payslips</button>
+    <button class="secondary" onclick="lockPayroll()">Lock Payroll</button>
+    <button class="secondary" onclick="sendToBank()">Send to Bank</button>
+</div>
+
+<!-- Navigation -->
+<div class="card">
+    <div class="title">Setup & Navigation</div>
+    <button onclick="goToSalaryStructure()">Salary Structure Setup</button>
+    <button class="secondary" onclick="goToDashboard()">Back to Dashboard</button>
+</div>
+
+<!-- System Logs -->
+<div class="card">
+    <div class="title">System Logs</div>
+    <div id="logArea"></div>
+</div>
+
+</div>
+
+<script>
+let locked = false;
+
+function log(msg){
+    document.getElementById("logArea").innerHTML += "<p>• " + msg + "</p>";
+}
+
+function processPayroll(){
+    if(locked){
+        log("Payroll is locked. Cannot reprocess.");
+        return;
+    }
+    document.getElementById("statusText").innerHTML = "<span class='success'>Salary Calculated</span>";
+    log("Salary calculated using attendance, overtime and deductions.");
+}
+
+function generatePayslips(){
+    if(locked){
+        log("Payslips already finalized.");
+        return;
+    }
+    log("Payslips generated for all employees.");
+}
+
+function lockPayroll(){
+    locked = true;
+    document.getElementById("statusText").innerHTML = "<span class='locked'>Payroll Locked</span>";
+    log("Payroll locked. No more changes allowed.");
+}
+
+function sendToBank(){
+    if(!locked){
+        log("Please lock payroll before sending to bank.");
+        return;
+    }
+    log("Salary batch sent to bank for auto credit (Simulation).");
+    log("All employees credited successfully.");
+}
+
+function goToSalaryStructure(){
+    window.location.href = "admin_payroll_structure.html";
+}
+
+function goToDashboard(){
+    window.location.href = "admin_dashboard.html";
+}
+</script>
+<!-- CHATBOT -->
+<div id="chatbot-container"></div>
+
+<script>
+fetch("./chatbot.html")
+.then(res => res.text())
+.then(data => {
+    document.getElementById("chatbot-container").innerHTML = data;
+
+    // ✅ Load ADMIN chatbot AFTER HTML loads
+    let script = document.createElement("script");
+    script.src = "chatbot-admin.js";
+    document.body.appendChild(script);
+
+    // ✅ Apply admin style
+    setTimeout(()=>{
+        localStorage.setItem("role", "admin");
+        document.body.classList.add("admin-mode");
+    },200);
+})
+.catch(err => {
+    console.error("Chatbot load failed:", err);
+});
+</script>
+<script src="navigation-icons.js"></script>
+</body>
+</html>

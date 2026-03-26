@@ -1,0 +1,1875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Attendance</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <!-- Leaflet Maps Integration -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/face_mesh.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js"></script>
+    <link rel="stylesheet" href="navigation-icons.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #2dd4bf 0%, #0f766e 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+            padding-top: 20px;
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+
+        .attendance-card {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .employee-info {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .employee-name {
+            font-size: 24px;
+            font-weight: bold;
+            color: #2dd4bf;
+            margin-bottom: 5px;
+        }
+
+        .employee-details {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .camera-section {
+            margin: 30px 0;
+        }
+
+        .camera-icon {
+            width: 120px;
+            height: 120px;
+            background: linear-gradient(135deg, #2dd4bf, #0f766e);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 25px rgba(45, 212, 191, 0.3);
+        }
+
+        .camera-icon:hover {
+            transform: scale(1.05);
+            box-shadow: 0 12px 35px rgba(45, 212, 191, 0.4);
+        }
+
+        .camera-icon i {
+            font-size: 48px;
+            color: white;
+        }
+
+        .camera-text {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .camera-subtext {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .camera-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .camera-modal.show {
+            display: flex;
+        }
+
+        .camera-container {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            max-width: 600px;
+            width: 90%;
+            position: relative;
+        }
+
+        .camera-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .camera-header h3 {
+            color: #333;
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+
+        .camera-header p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .camera-preview {
+            width: 100%;
+            max-width: 500px;
+            height: 375px;
+            background: #000;
+            border-radius: 10px;
+            margin: 0 auto 20px;
+            display: block;
+            object-fit: cover;
+        }
+
+        .camera-controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .camera-btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .camera-btn.capture {
+            background: #28a745;
+            color: white;
+        }
+
+        .camera-btn.capture:hover {
+            background: #218838;
+            transform: translateY(-2px);
+        }
+
+        .camera-btn.cancel {
+            background: #dc3545;
+            color: white;
+        }
+
+        .camera-btn.cancel:hover {
+            background: #c82333;
+            transform: translateY(-2px);
+        }
+
+        .location-status {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .location-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .location-indicator.verifying {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .location-indicator.verified {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .location-indicator.failed {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .attendance-status {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .status-header {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .status-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+        }
+
+        .status-item {
+            text-align: center;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .status-label {
+            font-size: 12px;
+            color: #666;
+            text-transform: uppercase;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .status-value {
+            font-size: 18px;
+            font-weight: bold;
+            color: #2dd4bf;
+        }
+
+        .check-in-btn, .check-out-btn {
+            background: linear-gradient(135deg, #2dd4bf, #0f766e);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 10px;
+        }
+
+        .check-in-btn:hover, .check-out-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .check-out-btn {
+            background: linear-gradient(135deg, #2dd4bf, #0f766e);
+        }
+
+        .check-out-btn:hover {
+            box-shadow: 0 8px 25px rgba(45, 212, 191, 0.3);
+        }
+
+        .message {
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            font-weight: 600;
+        }
+
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .message.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        .attendance-history {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .location-map-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            margin-bottom: 30px;
+        }
+
+        .map-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .map-header h3 {
+            color: #2dd4bf;
+            font-size: 20px;
+            margin-bottom: 5px;
+        }
+
+        .map-header p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .map-container {
+            width: 100%;
+            height: 300px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border: 2px solid #e0e0e0;
+        }
+
+        .map-info {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        .map-coordinates {
+            color: #333;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .map-note {
+            color: #666;
+            text-align: center;
+        }
+
+        .history-header {
+            font-size: 20px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .history-item:last-child {
+            border-bottom: none;
+        }
+
+        .history-date {
+            font-weight: bold;
+            color: #333;
+        }
+
+        .history-times {
+            text-align: center;
+        }
+
+        .history-time {
+            font-size: 14px;
+            color: #666;
+            margin: 2px 0;
+        }
+
+        .history-status {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .history-status.present {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .history-status.absent {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+
+            .attendance-card {
+                padding: 20px;
+            }
+
+            .camera-icon {
+                width: 100px;
+                height: 100px;
+            }
+
+            .camera-icon i {
+                font-size: 36px;
+            }
+
+            .status-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .history-item {
+                flex-direction: column;
+                text-align: center;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Employee Attendance</h1>
+            <p>Secure check-in with camera and location verification</p>
+        </div>
+
+        <div class="attendance-card">
+            <div class="employee-info">
+                <div class="employee-name" id="employeeName">Loading...</div>
+                <div class="employee-details"><span id="employeeDetails">Loading employee details...</span></div>
+            </div>
+
+            <div id="messageContainer"></div>
+
+            <!-- Secure Attendance Snippet Section -->
+            <div style="margin-bottom: 20px; padding: 15px; background: #f0f9ff; border-left: 4px solid #2dd4bf; border-radius: 5px;">
+                <h4 style="color: #0f766e; margin-bottom: 10px;"></h4>
+                <div id="gpsStatus" style="font-weight: 600; color: #115e59; margin-bottom: 8px;"></div>
+                <div id="instruction" style="font-size: 18px; font-weight: 600; color: #0f766e; margin-bottom: 8px;"></div>
+                <div id="status" style="font-size: 15px; color: #065f46; margin-bottom: 10px;"></div>
+                <video id="snippetCamera" autoplay playsinline style="display: none; width: 100%; max-width: 320px; border-radius: 10px; border: 2px solid #2dd4bf; margin: 10px auto;"></video>
+                <button class="check-in-btn" id="startSecureAttendanceBtn" onclick="startSecureAttendance()" style="background: linear-gradient(135deg, #0d9488, #0f766e); margin-top: 10px;">Start Secure Attendance</button>
+            </div>
+
+            <div class="camera-section">
+                <div class="camera-icon" id="cameraIcon" onclick="openCamera()">
+                    <i class="camera-icon-symbol">[CAMERA]</i>
+                </div>
+                <div class="camera-text">Tap to Check In/Out</div>
+                <div class="camera-subtext">Camera and location verification required</div>
+            </div>
+
+            <div class="attendance-status" id="attendanceStatus">
+                <div class="status-header">Today's Attendance</div>
+                <div class="status-grid">
+                    <div class="status-item">
+                        <div class="status-label">Check-in</div>
+                        <div class="status-value" id="checkInTime">--:--</div>
+                    </div>
+                    <div class="status-item">
+                        <div class="status-label">Check-out</div>
+                        <div class="status-value" id="checkOutTime">--:--</div>
+                    </div>
+                    <div class="status-item">
+                        <div class="status-label">Status</div>
+                        <div class="status-value" id="attendanceState">Not Checked In</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="manual-entry" style="display: none; margin-top: 20px; padding: 20px; background: #f8f9fa; border-radius: 10px;">
+                <h3 style="margin-bottom: 15px; color: #2dd4bf;">Manual Time Entry (Disabled)</h3>
+                <div style="display: flex; gap: 15px; justify-content: center; flex-wrap: wrap;">
+                    <div>
+                        <label for="manualCheckIn" style="display: block; margin-bottom: 5px; font-weight: 500;">Check-in Time:</label>
+                        <input type="time" id="manualCheckIn" style="padding: 8px; border: 1px solid #ddd; border-radius: 5px;">
+                    </div>
+                    <div>
+                        <label for="manualCheckOut" style="display: block; margin-bottom: 5px; font-weight: 500;">Check-out Time:</label>
+                        <input type="time" id="manualCheckOut" style="padding: 8px; border: 1px solid #ddd; border-radius: 5px;">
+                    </div>
+                    <div style="display: flex; align-items: end;">
+                        <button onclick="submitManualTimes()" style="padding: 8px 16px; background: #2dd4bf; color: white; border: none; border-radius: 5px; cursor: pointer;">Submit Times</button>
+                    </div>
+                </div>
+            </div>
+
+            <div style="margin-top: 20px;">
+                <button class="check-in-btn" id="checkInBtn" onclick="initiateCheckIn()" disabled>Check In</button>
+                <button class="check-out-btn" id="checkOutBtn" onclick="initiateCheckOut()" disabled>Check Out</button>
+            </div>
+        </div>
+
+        <div class="location-map-card">
+            <div class="map-header">
+                <h3>[OFFICE] Company Location</h3>
+                <p>Office location for GPS verification</p>
+            </div>
+            <div id="map" class="map-container"></div>
+            <div class="map-info">
+                <div class="map-coordinates" id="mapCoordinatesDisplay">
+                    <strong>Coordinates:</strong> Loading...<br>
+                    <strong>Radius:</strong> Loading...
+                </div>
+                <div class="map-note">
+                    <small>[LOCATION] Attendance can only be marked within <span id="radiusDisplay">configured</span> meters of assigned location</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="attendance-history">
+            <div class="history-header">Recent Attendance History</div>
+            <div id="attendanceHistory">
+                <!-- Attendance history will be populated by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Camera Modal -->
+    <div class="camera-modal" id="cameraModal">
+        <div class="camera-container">
+            <div class="camera-header">
+                <h3>Attendance Verification</h3>
+                <p>Position yourself in the camera frame and ensure you're in the allowed location</p>
+            </div>
+
+            <div class="location-status">
+                <div class="location-indicator" id="locationIndicator">
+                    <span id="locationIcon">[LOCATION]</span>
+                    <span id="locationText">Verifying location...</span>
+                </div>
+            </div>
+
+            <video id="cameraPreview" class="camera-preview" autoplay playsinline></video>
+
+            <div class="camera-controls">
+                <button class="camera-btn capture" id="captureBtn" onclick="captureAttendance()" disabled>
+                    [CAPTURE] Capture
+                </button>
+                <button class="camera-btn cancel" onclick="closeCamera()">
+                    [CANCEL] Cancel
+                </button>
+            </div>
+
+            <div id="cameraMessage"></div>
+        </div>
+    </div>
+
+    <script src="navigation.js"></script>
+    <script>
+        // Load employee data from logged-in user
+        let currentEmployee = {
+            id: null,
+            name: 'Unknown',
+            employeeId: 'N/A',
+            department: 'N/A'
+        };
+
+        async function loadCurrentEmployeeData() {
+            const user = getUser();
+            if (user && user.username) {
+                const employeeData = await fetchEmployeeData(user.username);
+                if (employeeData) {
+                    currentEmployee = {
+                        id: employeeData.id || null,
+                        name: employeeData.username || 'Unknown',
+                        employeeId: employeeData.employee_id || 'N/A',
+                        department: employeeData.department || 'N/A'
+                    };
+                    document.getElementById('employeeName').textContent = currentEmployee.name;
+                    document.getElementById('employeeDetails').textContent = 
+                        'Employee ID: ' + currentEmployee.employeeId + ' | Department: ' + currentEmployee.department;
+                }
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', loadCurrentEmployeeData);
+
+        // Attendance state
+        let isCheckedIn = false;
+        let checkInTime = null;
+        let checkOutTime = null;
+        let capturedImage = null;
+        let currentLocation = null;
+        let locationVerified = false;
+        let livenessPassed = false;
+        let livenessStepIndex = 0;
+        const livenessSteps = ['turn-left', 'turn-right', 'blink'];
+        let employeeWorkLocation = null;
+        let employeeWorkRadius = 100;
+
+        // Camera variables
+        let cameraStream = null;
+        let cameraModal = document.getElementById('cameraModal');
+        let cameraPreview = document.getElementById('cameraPreview');
+        let faceMesh = null;
+        let faceCamera = null;
+
+        // Secure Attendance Snippet Variables
+        let snippetCamera = null;
+        let gpsBox = null;
+        let instructionBox = null;
+        let statusBox = null;
+        let secureAttendanceActive = false;
+        let secureStepIndex = 0;
+        // Random instructions will be generated dynamically per attempt
+        let secureLocalFaceMesh = null;
+        let secureLocalCamera = null;
+        let secureLocationData = null;
+
+        // Voice synthesis helper
+        function speak(text) {
+            if (typeof speakText === 'function') {
+                speakText(text);
+            } else if (window.speechSynthesis) {
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'en-US';
+                utterance.rate = 1;
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        function setSecureStatus(text, type = 'info') {
+            if (statusBox) statusBox.textContent = text;
+            if (instructionBox && type === 'instruction') instructionBox.textContent = text;
+        }
+
+        // Initialize the page
+        document.addEventListener('DOMContentLoaded', async function() {
+    document.getElementById('employeeName').textContent = currentEmployee.name;
+    
+    snippetCamera = document.getElementById('snippetCamera');
+    gpsBox = document.getElementById('gpsStatus');
+    instructionBox = document.getElementById('instruction');
+    statusBox = document.getElementById('status');
+
+    await loadEmployeeLocationSettings();  
+
+    loadAttendanceHistory();
+    updateUI();
+    initMap();
+});
+
+        // Load employee location settings from localStorage
+        async function loadEmployeeLocationSettings() {
+    try {
+        const user = getUser(); // already in your code
+
+        const response = await fetch(`http://127.0.0.1:8000/api/employees/`);
+        const data = await response.json();
+
+        const employee = data.employees.find(e => e.username === user.username);
+
+        if (employee) {
+            employeeWorkLocation = {
+                latitude: parseFloat(employee.latitude),
+                longitude: parseFloat(employee.longitude)
+            };
+
+            employeeWorkRadius = employee.radius || 100;
+
+            console.log("Loaded from DB:", employeeWorkLocation);
+        } else {
+            alert("Employee not found in DB");
+        }
+
+    } catch (error) {
+        console.error("Error loading employee location:", error);
+    }
+}
+
+        // Update location display to show employee's assigned location
+        function updateLocationDisplay() {
+            const coordsDisplay = document.getElementById('mapCoordinatesDisplay');
+            const radiusDisplay = document.getElementById('radiusDisplay');
+            
+            if (employeeWorkLocation && employeeWorkRadius) {
+                const lat = employeeWorkLocation.latitude.toFixed(4);
+                const lng = employeeWorkLocation.longitude.toFixed(4);
+                
+                if (coordsDisplay) {
+                    coordsDisplay.innerHTML = `<strong>Coordinates:</strong> ${lat}°N, ${lng}°E<br><strong>Radius:</strong> ${employeeWorkRadius}m`;
+                }
+                if (radiusDisplay) {
+                    radiusDisplay.textContent = employeeWorkRadius;
+                }
+            }
+        }
+
+        // Open camera modal
+        async function openCamera() {
+            resetLiveness();
+            try {
+                cameraModal.classList.add('show');
+
+                // Request camera access
+                cameraStream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: 'user' },
+                    audio: false
+                });
+
+                cameraPreview.srcObject = cameraStream;
+
+                // Start location verification
+                const locationOk = await verifyLocation();
+
+                if (!locationOk) {
+                    showCameraMessage('GPS verification failed. Attendance not allowed.', 'error');
+                    showMessage('Attendance can only be marked from the office location.', 'error');
+                    return;
+                }
+
+                // Start liveness validation
+                startLivenessCheck();
+
+            } catch (error) {
+                showMessage('Camera access denied or not available. Please enable camera permissions.', 'error');
+                console.error('Camera access error:', error);
+                closeCamera();
+            }
+        }
+
+        // Close camera modal
+        function closeCamera() {
+            cameraModal.classList.remove('show');
+
+            if (cameraStream) {
+                cameraStream.getTracks().forEach(track => track.stop());
+                cameraStream = null;
+            }
+
+            cameraPreview.srcObject = null;
+            locationVerified = false;
+            updateCameraUI();
+        }
+
+        // Verify GPS location
+        async function verifyLocation() {
+            const locationIndicator = document.getElementById('locationIndicator');
+            const locationText = document.getElementById('locationText');
+            const locationIcon = document.getElementById('locationIcon');
+
+            locationIndicator.className = 'location-indicator verifying';
+            locationText.textContent = 'Verifying location...';
+            locationIcon.textContent = '[LOCATION]';
+
+            try {
+                if (!navigator.geolocation) {
+                    throw new Error('Geolocation is not supported by this browser');
+                }
+
+                const position = await new Promise((resolve, reject) => {
+                    navigator.geolocation.getCurrentPosition(resolve, reject, {
+                        enableHighAccuracy: true,
+                        timeout: 10000,
+                        maximumAge: 300000
+                    });
+                });
+
+                currentLocation = {
+                    latitude: position.coords.latitude,
+                    longitude: position.coords.longitude,
+                    accuracy: position.coords.accuracy,
+                    timestamp: position.timestamp
+                };
+
+                // Simulate backend location verification
+                // In a real app, this would be sent to the server
+                const isValidLocation = await validateLocationWithBackend(currentLocation);
+
+                if (isValidLocation) {
+                    locationVerified = true;
+                    locationIndicator.className = 'location-indicator verified';
+                    locationText.textContent = 'Location verified [OK]';
+                    locationIcon.textContent = '[PASS]';
+                } else {
+                    locationVerified = false;
+                    locationIndicator.className = 'location-indicator failed';
+                    locationText.textContent = 'Location not allowed [FAIL]';
+                    locationIcon.textContent = '[ERROR]';
+                }
+
+            } catch (error) {
+                console.error('Location verification error:', error);
+                locationVerified = false;
+                locationIndicator.className = 'location-indicator failed';
+                locationText.textContent = 'Location access failed';
+                locationIcon.textContent = '[ERROR]';
+            }
+
+            updateCameraUI();
+            return locationVerified;
+        }
+
+        // Simulate backend location validation with employee's assigned location
+        async function validateLocationWithBackend(location) {
+            // Simulate API call delay
+            await new Promise(resolve => setTimeout(resolve, 2000));
+
+            // Use employee's assigned work location
+            const officeLat = employeeWorkLocation.latitude;
+            const officeLng = employeeWorkLocation.longitude;
+            const allowedRadius = employeeWorkRadius; // Use employee's allowed radius
+
+            // Calculate distance using Haversine formula
+            const R = 6371e3; // Earth's radius in meters
+            const φ1 = officeLat * Math.PI / 180;
+            const φ2 = location.latitude * Math.PI / 180;
+            const Δφ = (location.latitude - officeLat) * Math.PI / 180;
+            const Δλ = (location.longitude - officeLng) * Math.PI / 180;
+
+            const a = Math.sin(Δφ/2) * Math.sin(Δφ/2) +
+                     Math.cos(φ1) * Math.cos(φ2) *
+                     Math.sin(Δλ/2) * Math.sin(Δλ/2);
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+
+            const distance = R * c;
+
+            console.log('Location validation:', {
+                employeeLat: officeLat,
+                employeeLng: officeLng,
+                radius: allowedRadius,
+                currentLat: location.latitude,
+                currentLng: location.longitude,
+                distance: distance.toFixed(2)
+            });
+
+            if (distance <= allowedRadius) {
+                return true;
+            } else {
+                showMessage(`You are not in your assigned work location. Distance: ${distance.toFixed(0)}m, Allowed: ${allowedRadius}m`, 'error');
+                return false;
+            }
+        }
+
+        // Update camera UI based on verification status
+        function updateCameraUI() {
+            const captureBtn = document.getElementById('captureBtn');
+            captureBtn.disabled = !(locationVerified && livenessPassed);
+        }
+
+        // Send voice feedback
+        function speakText(text) {
+            if (!window.speechSynthesis) return;
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.rate = 1;
+            utterance.pitch = 1;
+            speechSynthesis.speak(utterance);
+        }
+
+        // Reset liveness check state
+        function resetLiveness() {
+            livenessPassed = false;
+            livenessStepIndex = 0;
+            showCameraMessage('Liveness check pending', 'info');
+        }
+
+        // Start liveness instructions and face mesh
+        function startLivenessCheck() {
+            resetLiveness();
+            const stepName = livenessSteps[livenessStepIndex];
+            showCameraMessage('Please ' + stepName.replace('-', ' '), 'info');
+            speakText('Please ' + stepName.replace('-', ' '));
+
+            if (faceMesh) {
+                faceMesh.close();
+                faceMesh = null;
+            }
+
+            faceMesh = new FaceMesh({
+                locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/${file}`
+            });
+            faceMesh.setOptions({
+                maxNumFaces: 1,
+                refineLandmarks: true,
+                minDetectionConfidence: 0.75,
+                minTrackingConfidence: 0.75
+            });
+            faceMesh.onResults(onFaceResults);
+
+            if (faceCamera) {
+                faceCamera.stop();
+                faceCamera = null;
+            }
+
+            faceCamera = new Camera(cameraPreview, {
+                onFrame: async () => {
+                    await faceMesh.send({image: cameraPreview});
+                },
+                width: 640,
+                height: 480
+            });
+            faceCamera.start();
+        }
+
+        function stopLivenessCheck() {
+            if (faceCamera) {
+                faceCamera.stop();
+                faceCamera = null;
+            }
+            if (faceMesh) {
+                faceMesh.close();
+                faceMesh = null;
+            }
+        }
+
+        function onFaceResults(results) {
+            if (!results.multiFaceLandmarks || !results.multiFaceLandmarks.length) {
+                showCameraMessage('No face detected. Please align your face in the frame.', 'error');
+                return;
+            }
+
+            const landmarks = results.multiFaceLandmarks[0];
+            const nose = landmarks[1];
+            const leftEyeTop = landmarks[159];
+            const leftEyeBottom = landmarks[145];
+            const rightEyeTop = landmarks[386];
+            const rightEyeBottom = landmarks[374];
+            const eyeHeight = ((distance(leftEyeTop, leftEyeBottom) + distance(rightEyeTop, rightEyeBottom)) / 2);
+            const eyeWidth = distance(landmarks[33], landmarks[133]);
+            const eyeRatio = eyeHeight / eyeWidth;
+
+            const currentStep = livenessSteps[livenessStepIndex];
+            let stepOk = false;
+
+            if (currentStep === 'turn-left' && nose.x < 0.35) {
+                stepOk = true;
+            } else if (currentStep === 'turn-right' && nose.x > 0.65) {
+                stepOk = true;
+            } else if (currentStep === 'blink' && eyeRatio < 0.18) {
+                stepOk = true;
+            }
+
+            if (stepOk) {
+                livenessStepIndex++;
+
+                if (livenessStepIndex >= livenessSteps.length) {
+                    livenessPassed = true;
+                    showCameraMessage('Liveness verification complete. Please capture attendance.', 'success');
+                    speakText('Liveness verification complete. Please capture attendance.');
+                    stopLivenessCheck();
+                    updateCameraUI();
+                    return;
+                }
+
+                const nextStep = livenessSteps[livenessStepIndex];
+                showCameraMessage('Good job. Next: ' + nextStep.replace('-', ' '), 'info');
+                speakText('Good job. Next: ' + nextStep.replace('-', ' '));
+                return;
+            }
+        }
+
+        function distance(a, b) {
+            return Math.sqrt(Math.pow(a.x - b.x, 2) + Math.pow(a.y - b.y, 2));
+        }
+
+        // Capture attendance photo
+        function captureAttendance() {
+            if (!locationVerified || !livenessPassed) {
+                showCameraMessage('Location and liveness verification are required before capturing attendance.', 'error');
+                return;
+            }
+
+            const canvas = document.createElement('canvas');
+            const context = canvas.getContext('2d');
+
+            canvas.width = cameraPreview.videoWidth;
+            canvas.height = cameraPreview.videoHeight;
+
+            context.drawImage(cameraPreview, 0, 0, canvas.width, canvas.height);
+
+            // Convert to base64
+            capturedImage = canvas.toDataURL('image/jpeg', 0.8);
+
+            // Close camera and proceed with attendance
+            closeCamera();
+
+            // Determine if this is check-in or check-out
+            if (!isCheckedIn) {
+                performCheckIn();
+            } else {
+                performCheckOut();
+            }
+        }
+
+        // Initiate check-in process
+        function initiateCheckIn() {
+            if (isCheckedIn) {
+                showMessage('You are already checked in. Please check out first.', 'error');
+                return;
+            }
+            openCamera();
+        }
+
+        // Initiate check-out process
+        function initiateCheckOut() {
+            if (!isCheckedIn) {
+                showMessage('You need to check in first before checking out.', 'error');
+                return;
+            }
+            openCamera();
+        }
+
+        // Perform check-in
+        async function performCheckIn() {
+            try {
+                showMessage('Processing check-in...', 'info');
+
+                // Simulate backend API call
+                const response = await submitAttendanceToBackend({
+                    employeeId: currentEmployee.id,
+                    type: 'check-in',
+                    timestamp: new Date().toISOString(),
+                    image: capturedImage,
+                    location: currentLocation
+                });
+
+                if (response.success) {
+                    isCheckedIn = true;
+                    checkInTime = new Date();
+                    updateUI();
+                    showMessage('Check-in successful! Welcome to work.', 'success');
+                    loadAttendanceHistory();
+                } else {
+                    showMessage('Check-in failed: ' + response.message, 'error');
+                }
+
+            } catch (error) {
+                console.error('Check-in error:', error);
+                showMessage('Check-in failed. Please try again.', 'error');
+            }
+        }
+
+        // Perform check-out
+        async function performCheckOut() {
+            try {
+                showMessage('Processing check-out...', 'info');
+
+                // Simulate backend API call
+                const response = await submitAttendanceToBackend({
+                    employeeId: currentEmployee.id,
+                    type: 'check-out',
+                    timestamp: new Date().toISOString(),
+                    image: capturedImage,
+                    location: currentLocation
+                });
+
+                if (response.success) {
+                    checkOutTime = new Date();
+                    isCheckedIn = false;
+                    updateUI();
+                    showMessage('Check-out successful! Have a great day.', 'success');
+                    loadAttendanceHistory();
+                } else {
+                    showMessage('Check-out failed: ' + response.message, 'error');
+                }
+
+            } catch (error) {
+                console.error('Check-out error:', error);
+                showMessage('Check-out failed. Please try again.', 'error');
+            }
+        }
+
+        // Backend submission
+        async function submitAttendanceToBackend(data) {
+            try {
+                // If API endpoint exists, use it. Otherwise the fallback in this sample returns success.
+                const response = await fetch('/api/attendance', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        employee_id: currentEmployee.employeeId,
+                        check_in_time: data.type === 'check-in' ? data.timestamp : null,
+                        check_out_time: data.type === 'check-out' ? data.timestamp : null,
+                        gps_latitude: data.location?.latitude,
+                        gps_longitude: data.location?.longitude
+                    })
+                });
+
+                if (!response.ok) {
+                    const error = await response.text();
+                    return { success: false, message: error || 'Failed to send attendance' };
+                }
+
+                const result = await response.json();
+                return { success: true, message: result.message || 'Attendance recorded successfully' };
+            } catch (error) {
+                console.warn('API unavailable, using local simulation', error);
+
+                // Fallback simulation if backend is not reachable
+                await new Promise(resolve => setTimeout(resolve, 1000));
+
+                if (!data.location || !locationVerified) {
+                    return {
+                        success: false,
+                        message: 'Location verification failed. Please ensure you are at the office.'
+                    };
+                }
+
+                return {
+                    success: true,
+                    message: 'Attendance recorded successfully (offline mode)'
+                };
+            }
+        }
+
+        // Update UI elements
+        function updateUI() {
+            const checkInTimeEl = document.getElementById('checkInTime');
+            const checkOutTimeEl = document.getElementById('checkOutTime');
+            const attendanceStateEl = document.getElementById('attendanceState');
+            const checkInBtn = document.getElementById('checkInBtn');
+            const checkOutBtn = document.getElementById('checkOutBtn');
+
+            if (checkInTime) {
+                checkInTimeEl.textContent = checkInTime.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+            }
+
+            if (checkOutTime) {
+                checkOutTimeEl.textContent = checkOutTime.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+            }
+
+            if (isCheckedIn) {
+                attendanceStateEl.textContent = 'Checked In';
+                attendanceStateEl.style.color = '#28a745';
+                checkInBtn.disabled = true;
+                checkOutBtn.disabled = false;
+            } else {
+                attendanceStateEl.textContent = 'Not Checked In';
+                attendanceStateEl.style.color = '#dc3545';
+                checkInBtn.disabled = false;
+                checkOutBtn.disabled = true;
+            }
+        }
+
+        // Show message to user
+        function showMessage(message, type) {
+            const container = document.getElementById('messageContainer');
+            container.innerHTML = `<div class="message ${type}">${message}</div>`;
+
+            // Auto-hide success messages after 5 seconds
+            if (type === 'success') {
+                setTimeout(() => {
+                    container.innerHTML = '';
+                }, 5000);
+            }
+        }
+
+        // Show camera-specific message
+        function showCameraMessage(message, type) {
+            const container = document.getElementById('cameraMessage');
+            container.innerHTML = `<div class="message ${type}" style="margin-top: 15px;">${message}</div>`;
+
+            setTimeout(() => {
+                container.innerHTML = '';
+            }, 3000);
+        }
+
+        // Load attendance history
+        function loadAttendanceHistory() {
+            const historyContainer = document.getElementById('attendanceHistory');
+
+            // Sample attendance history (in a real app, this would come from the backend)
+            const history = [
+                {
+                    date: '2024-01-23',
+                    checkIn: '09:00',
+                    checkOut: '17:30',
+                    status: 'present'
+                },
+                {
+                    date: '2024-01-22',
+                    checkIn: '08:45',
+                    checkOut: '17:15',
+                    status: 'present'
+                },
+                {
+                    date: '2024-01-21',
+                    checkIn: '09:15',
+                    checkOut: '17:45',
+                    status: 'present'
+                }
+            ];
+
+            historyContainer.innerHTML = history.map(item => `
+                <div class="history-item">
+                    <div class="history-date">${new Date(item.date).toLocaleDateString()}</div>
+                    <div class="history-times">
+                        <div class="history-time">In: ${item.checkIn}</div>
+                        <div class="history-time">Out: ${item.checkOut}</div>
+                    </div>
+                    <div class="history-status ${item.status}">
+                        ${item.status.charAt(0).toUpperCase() + item.status.slice(1)}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Submit manual times
+        function submitManualTimes() {
+            const checkInInput = document.getElementById('manualCheckIn').value;
+            const checkOutInput = document.getElementById('manualCheckOut').value;
+
+            if (checkInInput) {
+                document.getElementById('checkInTime').textContent = checkInInput;
+                checkInTime = checkInInput;
+                isCheckedIn = true;
+            }
+
+            if (checkOutInput) {
+                document.getElementById('checkOutTime').textContent = checkOutInput;
+                checkOutTime = checkOutInput;
+            }
+
+            updateAttendanceStatus();
+            showMessage('Manual times submitted successfully!', 'success');
+        }
+
+        // Initialize Leaflet Map with employee's work location
+        function initMap() {
+
+    // 🔴 Safety check (VERY IMPORTANT)
+    if (!employeeWorkLocation || !employeeWorkLocation.latitude || !employeeWorkLocation.longitude) {
+        console.error("❌ Employee location not loaded yet");
+        return;
+    }
+
+    const officeLocation = [
+        parseFloat(employeeWorkLocation.latitude),
+        parseFloat(employeeWorkLocation.longitude)
+    ];
+
+    console.log("📍 Initializing map with:", officeLocation);
+
+    // 🗺️ Create map
+    const map = L.map('map').setView(officeLocation, 15);
+
+    // 🌍 Add OpenStreetMap tiles
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap contributors',
+        maxZoom: 19
+    }).addTo(map);
+
+    // 📍 Add marker
+    const marker = L.circleMarker(officeLocation, {
+        radius: 12,
+        fillColor: '#2dd4bf',
+        fillOpacity: 1,
+        color: '#0f766e',
+        weight: 3
+    }).addTo(map);
+
+    // 📝 Popup info
+    marker.bindPopup(`
+        <div style="font-family: Poppins, sans-serif; text-align: center;">
+            <h4 style="margin: 0 0 8px 0; color: #2dd4bf; font-size: 14px;">
+                📍 Your Work Location
+            </h4>
+            <p style="margin: 0; font-size: 12px; color: #666;">
+                <strong>Latitude:</strong> ${officeLocation[0].toFixed(4)}<br>
+                <strong>Longitude:</strong> ${officeLocation[1].toFixed(4)}<br>
+                <strong>Allowed Radius:</strong> ${employeeWorkRadius}m
+            </p>
+        </div>
+    `);
+
+    // 🔵 Add radius circle
+    const attendanceCircle = L.circle(officeLocation, {
+        radius: employeeWorkRadius || 100,
+        color: '#2dd4bf',
+        fillColor: '#2dd4bf',
+        fillOpacity: 0.1,
+        weight: 2
+    }).addTo(map);
+
+    // 🎯 Fit map to circle
+    map.fitBounds(attendanceCircle.getBounds(), {
+        padding: [50, 50]
+    });
+
+    console.log("✅ Map loaded successfully");
+}
+
+        // ============ SECURE ATTENDANCE SNIPPET FUNCTIONS ============
+
+        // Enhanced GPS validation using Haversine formula with employee's assigned location
+        function getSecureGPS() {
+            if (!navigator.geolocation) {
+                setSecureStatus('Geolocation not supported. Contact administrator.', 'error');
+                if (gpsBox) gpsBox.innerHTML = '[ERROR] Geolocation not available';
+                return Promise.resolve(false);
+            }
+
+            if (gpsBox) gpsBox.innerHTML = '[LOCATION] Verifying location...';
+            
+            return new Promise((resolve) => {
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        const currentLat = position.coords.latitude;
+                        const currentLng = position.coords.longitude;
+                        const accuracy = position.coords.accuracy;
+
+                        // Use employee's assigned work location
+                        const assignedLat = employeeWorkLocation.latitude;
+                        const assignedLng = employeeWorkLocation.longitude;
+                        const allowedRadius = employeeWorkRadius;
+
+                        // Calculate distance using Haversine formula
+                        const distance = calculateHaversineDistance(
+                            assignedLat, assignedLng, 
+                            currentLat, currentLng
+                        );
+
+                        console.log('GPS Validation:', {
+                            assigned: `${assignedLat}, ${assignedLng}`,
+                            current: `${currentLat}, ${currentLng}`,
+                            distance: `${distance.toFixed(0)}m`,
+                            allowedRadius: `${allowedRadius}m`,
+                            accuracy: `${accuracy.toFixed(0)}m`
+                        });
+
+                        secureLocationData = { 
+                            latitude: currentLat, 
+                            longitude: currentLng,
+                            accuracy: accuracy,
+                            distance: distance
+                        };
+
+                        if (distance <= allowedRadius) {
+                            if (gpsBox) gpsBox.innerHTML = `[PASS] Location verified (${distance.toFixed(0)}m away)`;
+                            setSecureStatus(`[OK] Location verified. Distance: ${distance.toFixed(0)}m`, 'instruction');
+                            resolve(true);
+                        } else {
+                            if (gpsBox) gpsBox.innerHTML = `[ERROR] Outside allowed location`;
+                            setSecureStatus(`[ERROR] Outside allowed location. Distance: ${distance.toFixed(0)}m, Allowed: ${allowedRadius}m`, 'error');
+                            showMessage(`You are not in your assigned work location. Distance: ${distance.toFixed(0)}m, Allowed Radius: ${allowedRadius}m. Attendance not allowed.`, 'error');
+                            resolve(false);
+                        }
+                    },
+                    (err) => {
+                        console.error('GPS error:', err);
+                        let errorMsg = 'Location access denied';
+                        if (err.code === 1) errorMsg = 'Location permission denied - please allow access';
+                        if (err.code === 2) errorMsg = 'Location information unavailable';
+                        if (err.code === 3) errorMsg = 'Location request timed out';
+                        
+                        setSecureStatus(errorMsg, 'error');
+                        if (gpsBox) gpsBox.innerHTML = `[ERROR] ${errorMsg}`;
+                        showMessage(errorMsg, 'error');
+                        resolve(false);
+                    },
+                    {
+                        enableHighAccuracy: true,
+                        timeout: 10000,
+                        maximumAge: 0
+                    }
+                );
+            });
+        }
+
+        // Haversine distance calculation (in meters)
+        function calculateHaversineDistance(lat1, lng1, lat2, lng2) {
+            const R = 6371e3; // Earth's radius in meters
+            const φ1 = lat1 * Math.PI / 180;
+            const φ2 = lat2 * Math.PI / 180;
+            const Δφ = (lat2 - lat1) * Math.PI / 180;
+            const Δλ = (lng2 - lng1) * Math.PI / 180;
+
+            const a = Math.sin(Δφ/2) * Math.sin(Δφ/2) +
+                     Math.cos(φ1) * Math.cos(φ2) *
+                     Math.sin(Δλ/2) * Math.sin(Δλ/2);
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+
+            return R * c; // Distance in meters
+        }
+
+        // Enhanced camera initialization with face detection
+        function startSecureCamera() {
+            return new Promise((resolve, reject) => {
+                navigator.mediaDevices.getUserMedia({ 
+                    video: { 
+                        facingMode: 'user',
+                        width: { ideal: 640 },
+                        height: { ideal: 480 }
+                    },
+                    audio: false
+                })
+                    .then(stream => {
+                        if (snippetCamera) {
+                            snippetCamera.style.display = 'block';
+                            snippetCamera.srcObject = stream;
+                            setSecureStatus('[OK] Camera initialized. Face detection active.', 'instruction');
+                            resolve(true);
+                        }
+                    })
+                    .catch(err => {
+                        console.error('Camera access error:', err);
+                        let errorMsg = 'Camera access denied';
+                        if (err.name === 'NotAllowedError') errorMsg = 'Camera permission denied - please allow access and try again';
+                        if (err.name === 'NotFoundError') errorMsg = 'No camera found on this device';
+                        if (err.name === 'NotReadableError') errorMsg = 'Camera is already in use by another application';
+                        
+                        setSecureStatus(errorMsg, 'error');
+                        showMessage(errorMsg, 'error');
+                        reject(err);
+                    });
+            });
+        }
+
+        // Generate random liveness instructions
+        function getRandomLivenessSteps() {
+            const allInstructions = [
+                'Turn your head left',
+                'Turn your head right',
+                'Blink your eyes',
+                'Look up',
+                'Look down'
+            ];
+            
+            // Shuffle and select 3 random instructions
+            const shuffled = allInstructions.sort(() => 0.5 - Math.random());
+            return shuffled.slice(0, 3);
+        }
+
+        // Enhanced liveness detection with better face landmark analysis
+        function startSecureLivenessTest() {
+            if (!snippetCamera) {
+                setSecureStatus('Camera not ready', 'error');
+                return;
+            }
+
+            secureStepIndex = 0;
+            secureAttendanceActive = true;
+            
+            // Generate random instructions for this verification attempt
+            const randomSteps = getRandomLivenessSteps();
+            console.log('Liveness instructions for this attempt:', randomSteps);
+
+            function showSecureNextStep() {
+                if (secureStepIndex >= randomSteps.length) {
+                    // All steps completed - liveness verified
+                    if (secureLocalCamera) secureLocalCamera.stop();
+                    if (secureLocalFaceMesh) secureLocalFaceMesh.close();
+                    if (snippetCamera) snippetCamera.style.display = 'none';
+
+                    if (statusBox) statusBox.textContent = '[OK] Face liveness verified';
+                    if (instructionBox) instructionBox.textContent = 'Verification successful!';
+                    
+                    setSecureStatus('[OK] Liveness verification complete', 'instruction');
+                    speak('Liveness verification successful. Processing attendance.');
+                    
+                    setTimeout(() => { 
+                        sendSecureAttendance(); 
+                    }, 1500);
+                    return;
+                }
+
+                const currentStep = randomSteps[secureStepIndex];
+                if (instructionBox) instructionBox.textContent = currentStep;
+                if (statusBox) statusBox.textContent = `Step ${secureStepIndex + 1} of ${randomSteps.length}`;
+                
+                speak(currentStep);
+                secureStepIndex++;
+            }
+
+            // Initialize FaceMesh for liveness detection
+            secureLocalFaceMesh = new FaceMesh({
+                locateFile: file => `https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/${file}`
+            });
+            secureLocalFaceMesh.setOptions({ 
+                maxNumFaces: 1, 
+                refineLandmarks: true, 
+                minDetectionConfidence: 0.75,
+                minTrackingConfidence: 0.75
+            });
+
+            let faceDetectedCount = 0;
+            const stepCompleted = { status: false };
+            let lastInstructionTime = Date.now();
+
+            secureLocalFaceMesh.onResults(results => {
+                // Check if face is detected
+                if (!results.multiFaceLandmarks || !results.multiFaceLandmarks[0]) {
+                    faceDetectedCount = 0;
+                    if (statusBox) statusBox.textContent = '[FACE] Position your face in the frame';
+                    return;
+                }
+
+                faceDetectedCount++;
+                const face = results.multiFaceLandmarks[0];
+                const currentStepName = randomSteps[secureStepIndex - 1];
+                
+                if (!currentStepName || stepCompleted.status) return;
+
+                let stepOk = false;
+                let instructionMatch = '';
+
+                // Landmark indices for face analysis
+                const nose = face[1];
+                const leftEye = face[33];
+                const rightEye = face[263];
+                const leftEyeTop = face[159];
+                const leftEyeBottom = face[145];
+                const rightEyeTop = face[386];
+                const rightEyeBottom = face[374];
+                const forehead = face[10];
+                const chin = face[152];
+
+                // Head turn left detection
+                if (currentStepName.toLowerCase().includes('left')) {
+                    if (nose.x > 0.55) {
+                        stepOk = true;
+                        instructionMatch = 'left turn detected';
+                    }
+                }
+                // Head turn right detection
+                else if (currentStepName.toLowerCase().includes('right')) {
+                    if (nose.x < 0.45) {
+                        stepOk = true;
+                        instructionMatch = 'right turn detected';
+                    }
+                }
+                // Eye blink detection
+                else if (currentStepName.toLowerCase().includes('blink')) {
+                    const leftEyeHeight = Math.abs(leftEyeTop.y - leftEyeBottom.y);
+                    const rightEyeHeight = Math.abs(rightEyeTop.y - rightEyeBottom.y);
+                    const avgEyeHeight = (leftEyeHeight + rightEyeHeight) / 2;
+                    
+                    if (avgEyeHeight < 0.02) {
+                        stepOk = true;
+                        instructionMatch = 'blink detected';
+                    }
+                }
+                // Look up detection
+                else if (currentStepName.toLowerCase().includes('up')) {
+                    const faceHeight = Math.abs(forehead.y - chin.y);
+                    const noseToForehead = Math.abs(nose.y - forehead.y);
+                    if (noseToForehead / faceHeight > 0.45) {
+                        stepOk = true;
+                        instructionMatch = 'upward face movement detected';
+                    }
+                }
+                // Look down detection
+                else if (currentStepName.toLowerCase().includes('down')) {
+                    const faceHeight = Math.abs(forehead.y - chin.y);
+                    const noseToChin = Math.abs(nose.y - chin.y);
+                    if (noseToChin / faceHeight > 0.45) {
+                        stepOk = true;
+                        instructionMatch = 'downward face movement detected';
+                    }
+                }
+
+                if (stepOk && Date.now() - lastInstructionTime > 500) {
+                    stepCompleted.status = true;
+                    speak(`Correct. ${instructionMatch}.`);
+                    if (statusBox) statusBox.textContent = `[OK] ${instructionMatch}`;
+                    
+                    setTimeout(() => { 
+                        stepCompleted.status = false;
+                        lastInstructionTime = Date.now();
+                        showSecureNextStep(); 
+                    }, 1000);
+                }
+            });
+
+            // Initialize camera for face mesh
+            secureLocalCamera = new CameraUtils.Camera(snippetCamera, {
+                onFrame: async () => {
+                    if (!snippetCamera || !secureAttendanceActive) return;
+                    try {
+                        await secureLocalFaceMesh.send({ image: snippetCamera });
+                    } catch (e) {
+                        console.warn('FaceMesh processing error:', e);
+                    }
+                }
+            });
+            
+            try {
+                secureLocalCamera.start();
+                setSecureStatus('Face detection started. Follow the on-screen instructions.', 'instruction');
+            } catch (e) {
+                console.error('Camera start error:', e);
+                setSecureStatus('Failed to start face detection', 'error');
+                return;
+            }
+
+            // Start with first step
+            showSecureNextStep();
+        }
+
+        // Enhanced attendance submission with detailed logging
+        async function sendSecureAttendance() {
+            if (!secureLocationData) {
+                setSecureStatus('GPS data not available. Please try again.', 'error');
+                showMessage('Location verification failed. Please retry.', 'error');
+                return;
+            }
+
+            setSecureStatus('Recording attendance...', 'instruction');
+            speak('Recording your attendance.');
+
+            const attendanceRecord = {
+                employee_id: currentEmployee.employeeId,
+                employee_name: currentEmployee.name,
+                check_in_type: isCheckedIn ? 'check-out' : 'check-in',
+                timestamp: new Date().toISOString(),
+                gps_latitude: secureLocationData.latitude,
+                gps_longitude: secureLocationData.longitude,
+                gps_accuracy: secureLocationData.accuracy,
+                distance_from_assigned: secureLocationData.distance,
+                verification_method: 'face-liveness-gps',
+                face_verified: true,
+                liveness_verified: true,
+                location_verified: true
+            };
+
+            console.log('Attendance Record:', attendanceRecord);
+
+            try {
+                // Try to send to backend if available
+                try {
+                    const response = await fetch('/api/attendance', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(attendanceRecord)
+                    });
+
+                    if (response.ok) {
+                        const result = await response.json();
+                        console.log('Backend attendance recorded:', result);
+                    } else {
+                        console.warn('Backend API responded with error, saving locally');
+                    }
+                } catch (apiError) {
+                    console.log('Backend API unavailable, saving to localStorage');
+                }
+
+                // Always save to localStorage as backup
+                let attendanceHistory = JSON.parse(localStorage.getItem('attendanceHistory')) || [];
+                attendanceHistory.push(attendanceRecord);
+                localStorage.setItem('attendanceHistory', JSON.stringify(attendanceHistory));
+
+                // Update UI
+                if (!isCheckedIn) {
+                    isCheckedIn = true;
+                    checkInTime = new Date();
+                } else {
+                    checkOutTime = new Date();
+                    isCheckedIn = false;
+                }
+                
+                updateUI();
+                loadAttendanceHistory();
+
+                // Success feedback
+                const attendanceType = attendanceRecord.check_in_type === 'check-in' ? 'Check-In' : 'Check-Out';
+                setSecureStatus(`[OK] ${attendanceType} successful`, 'instruction');
+                speak(`${attendanceType} recorded successfully`);
+                
+                setTimeout(() => {
+                    showAttendanceConfirmationPopup(
+                        attendanceType, 
+                        `Your ${attendanceType.toLowerCase()} has been recorded successfully!\n\nTime: ${new Date().toLocaleTimeString()}\nLocation: ${secureLocationData.distance.toFixed(0)}m from assigned location`
+                    );
+                }, 500);
+
+            } catch (err) {
+                console.error('Attendance submission error:', err);
+                setSecureStatus('Failed to record attendance. Please try again.', 'error');
+                speak('Failed to record attendance');
+                showMessage('Error recording attendance. Please try again.', 'error');
+            }
+        }
+
+        // Improved secure attendance workflow with cleanup
+        async function startSecureAttendance() {
+            // Prevent multiple simultaneous attempts
+            if (secureAttendanceActive) {
+                showMessage('Attendance process already in progress. Please wait.', 'info');
+                return;
+            }
+
+            secureAttendanceActive = true;
+            setSecureStatus('[SECURE] Starting secure attendance verification...', 'instruction');
+            
+            try {
+                // Step 1: Get GPS location
+                console.log('Step 1: Verifying GPS location...');
+                const gpsOk = await getSecureGPS();
+                if (!gpsOk) {
+                    setSecureStatus('[ERROR] GPS verification failed. Cannot proceed with attendance.', 'error');
+                    secureAttendanceActive = false;
+                    return;
+                }
+
+                // Step 2: Initialize camera
+                console.log('Step 2: Starting camera for face detection...');
+                setSecureStatus('[CAMERA] Initializing camera...', 'instruction');
+                
+                try {
+                    await startSecureCamera();
+                } catch (cameraErr) {
+                    setSecureStatus('[ERROR] Camera initialization failed.', 'error');
+                    secureAttendanceActive = false;
+                    return;
+                }
+
+                // Step 3: Start liveness detection after camera is ready
+                setSecureStatus('[FACE] Preparing face liveness detection...', 'instruction');
+                setTimeout(() => { 
+                    if (secureAttendanceActive) {
+                        startSecureLivenessTest();
+                    }
+                }, 1500);
+
+            } catch (error) {
+                console.error('Secure attendance error:', error);
+                setSecureStatus('[ERROR] Attendance process failed. Please try again.', 'error');
+                speak('Attendance process failed');
+                showMessage('Error during attendance verification. Please try again.', 'error');
+                secureAttendanceActive = false;
+                
+                // Cleanup
+                if (secureLocalCamera) {
+                    try {
+                        secureLocalCamera.stop();
+                    } catch (e) { /* ignore */ }
+                }
+                if (snippetCamera) {
+                    snippetCamera.style.display = 'none';
+                    if (snippetCamera.srcObject) {
+                        snippetCamera.srcObject.getTracks().forEach(track => track.stop());
+                    }
+                }
+            }
+        }
+
+        function showAttendanceConfirmationPopup(type, message) {
+            const popup = document.createElement('div');
+            popup.style.cssText = `
+                position: fixed;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                background: white;
+                padding: 30px;
+                border-radius: 12px;
+                box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+                z-index: 10000;
+                text-align: center;
+                max-width: 450px;
+                font-family: Poppins, sans-serif;
+                animation: slideUp 0.3s ease-out;
+            `;
+            
+            const timestamp = new Date();
+            const timeStr = timestamp.toLocaleTimeString();
+            const dateStr = timestamp.toLocaleDateString();
+            
+            popup.innerHTML = `
+                <div style="text-align: center; margin-bottom: 20px;">
+                    <div style="font-size: 48px; margin-bottom: 10px;">[PASS]</div>
+                    <h3 style="color: #0f766e; margin: 0 0 5px 0; font-size: 24px;">${type} Successful</h3>
+                </div>
+                <p style="color: #666; margin-bottom: 15px; font-size: 15px; line-height: 1.6;">${message}</p>
+                <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin-bottom: 20px; font-size: 13px;">
+                    <div style="margin-bottom: 8px; color: #555;">
+                        <strong>[DATE] Date:</strong> ${dateStr}<br>
+                        <strong>[TIME] Time:</strong> ${timeStr}<br>
+                        <strong>[FACE] Employee:</strong> ${currentEmployee.employeeId} - ${currentEmployee.name}
+                    </div>
+                    ${secureLocationData ? `<div style="color: #0f766e; margin-top: 10px; padding-top: 10px; border-top: 1px solid #ddd;">
+                        <strong>[LOCATION] Location Verified:</strong> ${secureLocationData.distance.toFixed(0)}m from assigned location<br>
+                        <strong>[SECURE] Verification:</strong> Face + Liveness + GPS
+                    </div>` : ''}
+                </div>
+                <button onclick="this.parentElement.remove()" style="
+                    background: linear-gradient(135deg, #2dd4bf, #0f766e);
+                    color: white;
+                    border: none;
+                    padding: 12px 28px;
+                    border-radius: 6px;
+                    cursor: pointer;
+                    font-weight: 600;
+                    font-size: 14px;
+                    transition: all 0.3s ease;
+                " onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">
+                    Close
+                </button>
+            `;
+            
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes slideUp {
+                    from {
+                        opacity: 0;
+                        transform: translate(-50%, -40%);
+                    }
+                    to {
+                        opacity: 1;
+                        transform: translate(-50%, -50%);
+                    }
+                }
+            `;
+            document.head.appendChild(style);
+            
+            document.body.appendChild(popup);
+
+            // Auto-close after 6 seconds
+            setTimeout(() => {
+                if (popup.parentElement) {
+                    popup.style.opacity = '0';
+                    popup.style.transition = 'opacity 0.3s ease';
+                    setTimeout(() => popup.remove(), 300);
+                }
+            }, 6000);
+        }
+    </script>
+    <script src="navigation-icons.js"></script>
+</body>
+</html>

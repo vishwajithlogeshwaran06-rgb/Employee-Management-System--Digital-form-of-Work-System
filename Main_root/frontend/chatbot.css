@@ -1,0 +1,198 @@
+/* ===== CHATBOT ICON ===== */
+#chatbot-icon{
+    position: fixed;
+    bottom: 25px;
+    right: 25px;
+    width: 65px;
+    height: 65px;
+    background: linear-gradient(135deg,#2dd4bf,#0f766e);
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 26px;
+    cursor: pointer;
+    z-index: 9999;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+    animation: float 2.5s ease-in-out infinite;
+}
+
+@keyframes float {
+    0% { transform: translateY(0px); }
+    50% { transform: translateY(-8px); }
+    100% { transform: translateY(0px); }
+}
+
+#chatbot-icon:hover{
+    transform: scale(1.1);
+}
+
+/* TOOLTIP */
+#tooltip {
+    display: none;
+    position: absolute;
+    bottom: 60px;
+    right: 0;
+    background: black;
+    color: white;
+    padding: 5px 10px;
+    border-radius: 5px;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+/* CHATBOX */
+#chatbot-box{
+    position: fixed;
+    bottom: 100px;
+    right: 25px;
+    width: 320px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+    z-index: 9999;
+}
+
+/* HEADER */
+.chat-header{
+    background:#0f766e;
+    color:white;
+    padding:12px;
+    display: flex;
+    justify-content: space-between;
+}
+
+/* CONTENT */
+#chat-content{
+    padding:15px;
+    height:220px;
+    overflow-y:auto;
+    color:black;
+}
+
+/* MESSAGES */
+.bot-msg{
+    background:#f1f5f9;
+    padding:8px;
+    border-radius:8px;
+    margin:5px 0;
+}
+
+.user-msg{
+    background:#2dd4bf;
+    color:white;
+    padding:8px;
+    border-radius:8px;
+    margin:5px 0;
+    text-align:right;
+}
+
+/* OPTIONS */
+.chat-options{
+    display:flex;
+    gap:5px;
+    padding:10px;
+}
+
+.chat-options button{
+    flex:1;
+    padding:6px;
+    border:none;
+    background:#2dd4bf;
+    color:white;
+    border-radius:6px;
+    cursor:pointer;
+}
+
+/* INPUT */
+.chat-input{
+    display:flex;
+    gap:5px;
+    padding:10px;
+    border-top:1px solid #eee;
+}
+
+.chat-input input{
+    flex:1;
+    padding:8px;
+    border-radius:20px;
+    border:1px solid #ccc;
+}
+
+.chat-input button{
+    background:#0f766e;
+    color:white;
+    border:none;
+    padding:8px 12px;
+    border-radius:20px;
+}
+
+/* ===== ADMIN MODE ===== */
+.admin-mode #chatbot-icon{
+    background: linear-gradient(135deg,#6366f1,#312e81);
+}
+
+.admin-mode .chat-header{
+    background:#312e81;
+}
+
+.admin-mode .chat-options button{
+    background:#6366f1;
+}
+
+.admin-mode .chat-input button{
+    background:#312e81;
+}
+/* ===== ADMIN FULL STYLE ===== */
+
+.admin-mode #chatbot-icon{
+    background: linear-gradient(135deg,#6366f1,#312e81);
+}
+
+.admin-mode #chatbot-box{
+    border:2px solid #312e81;
+}
+
+.admin-mode .chat-header{
+    background:#312e81;
+}
+
+.admin-mode .chat-options button{
+    background:#6366f1;
+}
+
+.admin-mode .chat-input button{
+    background:#312e81;
+}
+
+.admin-mode .bot-msg{
+    background:#eef2ff;
+}
+
+.admin-mode .user-msg{
+    background:#6366f1;
+}
+/* EMPLOYEE = GREEN */
+body:not(.admin-mode) #chatbot-icon {
+    background: #28a745;
+}
+
+/* ADMIN = BLUE */
+body.admin-mode #chatbot-icon {
+    background: #007bff;
+}
+
+/* CHAT BOX HEADER COLOR */
+body.admin-mode .chat-header {
+    background: #007bff;
+    color: white;
+}
+
+body:not(.admin-mode) .chat-header {
+    background: #28a745;
+    color: white;
+}

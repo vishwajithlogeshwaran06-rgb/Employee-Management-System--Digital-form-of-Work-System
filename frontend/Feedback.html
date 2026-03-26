@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+
+<html>
+<head>
+<title>Feedback</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+<script src="navigation.js"></script>
+<link rel="stylesheet" href="chatbot.css">
+<style>
+body{
+    margin:0;
+    font-family:'Poppins',sans-serif;
+    background:linear-gradient(135deg,#d1fae5,#ccfbf1);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+}
+
+/* Card */
+.box{
+    background:white;
+    padding:35px;
+    border-radius:15px;
+    width:400px;
+    box-shadow:0 10px 25px rgba(0,0,0,0.15);
+    text-align:center;
+    position:relative;
+}
+
+/* Back Button */
+.back-btn{
+    position:absolute;
+    top:15px;
+    left:15px;
+    background:#0f766e;
+    color:white;
+    border:none;
+    padding:6px 12px;
+    border-radius:6px;
+    cursor:pointer;
+    font-size:12px;
+    transition:0.3s;
+}
+
+.back-btn:hover{
+    background:#0d5f59;
+}
+
+/* Title */
+h2{
+    color:#0f766e;
+    margin-bottom:20px;
+}
+
+/* Stars */
+.stars span{
+    font-size:32px;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+.stars span:hover{
+    transform:scale(1.2);
+}
+
+/* Textarea */
+textarea{
+    width:100%;
+    height:90px;
+    margin-top:15px;
+    padding:10px;
+    border-radius:8px;
+    border:1px solid #ccc;
+    font-family:'Poppins';
+    resize:none;
+}
+
+/* Button */
+.submit-btn{
+    margin-top:15px;
+    background:#0f766e;
+    color:white;
+    border:none;
+    padding:12px 20px;
+    border-radius:8px;
+    cursor:pointer;
+    font-size:14px;
+    transition:0.3s;
+}
+
+.submit-btn:hover{
+    background:#0d5f59;
+}
+
+/* Message */
+#msg{
+    margin-top:15px;
+    font-weight:500;
+    color:green;
+}
+
+</style>
+
+</head>
+    <link rel="stylesheet" href="navigation-icons.css">
+
+<body>
+
+<div class="box">
+
+<!-- BACK BUTTON -->
+
+<h2>⭐ Feedback & Ratings</h2>
+
+<div id="stars" class="stars">
+    <span onclick="rate(1)">☆</span>
+    <span onclick="rate(2)">☆</span>
+    <span onclick="rate(3)">☆</span>
+    <span onclick="rate(4)">☆</span>
+    <span onclick="rate(5)">☆</span>
+</div>
+
+<textarea id="text" placeholder="Share your experience..."></textarea>
+
+<button class="submit-btn" onclick="submitFeedback()">Submit Feedback</button>
+
+<p id="msg"></p>
+```
+
+</div>
+
+<script>
+let rating = 0;
+
+/* Rating */
+function rate(val){
+    rating = val;
+    let stars = document.querySelectorAll("#stars span");
+
+    stars.forEach((s,i)=>{
+        s.innerHTML = i < val ? "★" : "☆";
+        s.style.color = i < val ? "gold" : "#ccc";
+    });
+}
+
+/* Submit */
+function submitFeedback(){
+    let text = document.getElementById("text").value;
+
+    if(rating === 0){
+        alert("Please select a rating ⭐");
+        return;
+    }
+
+    if(text.trim() === ""){
+        alert("Please write your feedback");
+        return;
+    }
+
+    document.getElementById("msg").innerText =
+        "✅ Thank you! Your feedback has been submitted.";
+
+    document.getElementById("text").value = "";
+}
+
+/* BACK FUNCTION */
+function goBack(){
+    window.location.href = "employee_dashboard.html"; // change if your file name differs
+}
+</script>
+<div id="chatbot-container"></div>
+
+
+<script>
+fetch("chatbot.html")
+.then(res => res.text())
+.then(data => {
+    document.getElementById("chatbot-container").innerHTML = data;
+});
+</script>
+
+<script src="chatbot.js"></script>
+<script src="navigation-icons.js"></script>
+</body>
+</html>

@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Profile</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <script src="navigation.js"></script>
+    
+    <style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Poppins', sans-serif;
+        background: #eef7f5;
+        color: #0f766e;
+    }
+
+    .header {
+        background: linear-gradient(135deg, #2dd4bf, #0f766e);
+        color: white;
+        padding: 20px 40px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .header h2 {
+        margin: 0;
+    }
+
+    .back-btn {
+        background: rgba(255, 255, 255, 0.2);
+        border: 1px solid white;
+        color: white;
+        padding: 8px 15px;
+        border-radius: 5px;
+        cursor: pointer;
+        font-weight: 600;
+    }
+
+    .back-btn:hover {
+        background: rgba(255, 255, 255, 0.3);
+    }
+
+    .profile-avatar {
+        width: 45px;
+        height: 45px;
+        border-radius: 50%;
+        background: white;
+        color: #0f766e;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-weight: bold;
+        cursor: pointer;
+    }
+
+    .container {
+        max-width: 900px;
+        margin: 40px auto;
+        padding: 0 20px;
+    }
+
+    .profile-wrapper {
+        display: grid;
+        grid-template-columns: 300px 1fr;
+        gap: 30px;
+        margin-bottom: 30px;
+    }
+
+    /* PROFILE CARD */
+    .profile-card {
+        background: white;
+        border-radius: 15px;
+        padding: 30px;
+        box-shadow: 0 8px 20px rgba(45, 212, 191, 0.2);
+        text-align: center;
+    }
+
+    .profile-pic {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        border: 5px solid #2dd4bf;
+        object-fit: cover;
+        margin: 0 auto 20px;
+        box-shadow: 0 5px 15px rgba(45, 212, 191, 0.3);
+    }
+
+    .profile-name {
+        font-size: 20px;
+        font-weight: 600;
+        color: #0f766e;
+        margin-bottom: 5px;
+    }
+
+    .profile-role {
+        color: #2dd4bf;
+        font-size: 14px;
+        margin-bottom: 20px;
+    }
+
+    .edit-btn {
+        background: #2dd4bf;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: 0.3s;
+        width: 100%;
+    }
+
+    .edit-btn:hover {
+        background: #0f766e;
+    }
+
+    /* INFO SECTION */
+    .info-section {
+        background: white;
+        border-radius: 15px;
+        padding: 30px;
+        box-shadow: 0 8px 20px rgba(45, 212, 191, 0.2);
+    }
+
+    .section-title {
+        font-size: 18px;
+        font-weight: 600;
+        color: #0f766e;
+        margin-bottom: 20px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #2dd4bf;
+    }
+
+    .info-item {
+        padding: 12px 0;
+        border-bottom: 1px solid #eee;
+        display: grid;
+        grid-template-columns: 150px 1fr;
+        gap: 20px;
+    }
+
+    .info-item:last-child {
+        border-bottom: none;
+    }
+
+    .info-label {
+        font-weight: 600;
+        color: #0f766e;
+    }
+
+    .info-value {
+        color: #555;
+    }
+
+    /* FORM SECTION */
+    .edit-form {
+        display: none;
+    }
+
+    .edit-form.active {
+        display: block;
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+        margin-bottom: 20px;
+    }
+
+    .form-grid.full {
+        grid-template-columns: 1fr;
+    }
+
+    label {
+        display: flex;
+        flex-direction: column;
+        font-weight: 600;
+        color: #0f766e;
+        margin-bottom: 10px;
+    }
+
+    input, textarea, select {
+        padding: 12px;
+        border: 2px solid #ddd;
+        border-radius: 6px;
+        font-family: 'Poppins', sans-serif;
+        font-size: 14px;
+        margin-top: 5px;
+    }
+
+    input:focus, textarea:focus, select:focus {
+        outline: none;
+        border-color: #2dd4bf;
+        box-shadow: 0 0 8px rgba(45, 212, 191, 0.3);
+    }
+
+    .form-actions {
+        display: flex;
+        gap: 10px;
+    }
+
+    .btn {
+        padding: 12px 24px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: 0.3s;
+    }
+
+    .btn-primary {
+        background: #2dd4bf;
+        color: white;
+    }
+
+    .btn-primary:hover {
+        background: #0f766e;
+    }
+
+    .btn-secondary {
+        background: #ddd;
+        color: #333;
+    }
+
+    .btn-secondary:hover {
+        background: #bbb;
+    }
+
+    .hidden {
+        display: none;
+    }
+
+    @media (max-width: 768px) {
+        .profile-wrapper {
+            grid-template-columns: 1fr;
+        }
+
+        .form-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .info-item {
+            grid-template-columns: 1fr;
+        }
+    }
+    </style>
+</head>
+    <link rel="stylesheet" href="navigation-icons.css">
+
+<body>
+
+<div class="header">
+    <div style="display: flex; gap: 15px; align-items: center;">
+        <h2>👤 User Profile</h2>
+    </div>
+</div>
+
+<div class="container">
+    <!-- VIEW MODE -->
+    <div id="profileView">
+        <div class="profile-wrapper">
+            <!-- Left: Profile Card -->
+            <div class="profile-card">
+                <img id="profilePic" class="profile-pic" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><rect fill='%232dd4bf' width='100%25' height='100%25'/><text x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%23fff' font-size='50' font-weight='bold'>U</text></svg>" alt="Profile Picture">
+                <div class="profile-name" id="displayName">Loading...</div>
+                <div class="profile-role" id="displayRole">Administrator</div>
+                <button class="edit-btn" onclick="toggleEditMode()">✏️ Edit Profile</button>
+            </div>
+
+            <!-- Right: Profile Info -->
+            <div class="info-section">
+                <div class="section-title">📋 Personal Information</div>
+                
+                <div class="info-item">
+                    <div class="info-label">Email:</div>
+                    <div class="info-value" id="displayEmail">john@company.com</div>
+                </div>
+
+                <div class="info-item">
+                    <div class="info-label">Phone:</div>
+                    <div class="info-value" id="displayPhone">+91 9876543210</div>
+                </div>
+
+                <div class="info-item">
+                    <div class="info-label">Department:</div>
+                    <div class="info-value" id="displayDept">IT</div>
+                </div>
+
+                <div class="info-item">
+                    <div class="info-label">Designation:</div>
+                    <div class="info-value" id="displayDesignation">System Administrator</div>
+                </div>
+
+                <div class="info-item">
+                    <div class="info-label">Gender:</div>
+                    <div class="info-value" id="displayGender">Male</div>
+                </div>
+
+                <div class="info-item">
+                    <div class="info-label">Date of Birth:</div>
+                    <div class="info-value" id="displayDOB">15-01-1990</div>
+                </div>
+
+                <div class="info-item">
+                    <div class="info-label">Address:</div>
+                    <div class="info-value" id="displayAddress">123 Main Street, City, State 12345</div>
+                </div>
+
+                <div class="info-item">
+                    <div class="info-label">Joining Date:</div>
+                    <div class="info-value" id="displayJoiningDate">01-01-2023</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- EDIT MODE -->
+    <div id="editView" class="hidden">
+        <div class="info-section">
+            <div class="section-title">✏️ Edit Profile</div>
+            <form id="editForm" onsubmit="saveProfile(event)">
+                <div class="form-grid">
+                    <label>
+                        Full Name
+                        <input type="text" id="inputName" required>
+                    </label>
+                    <label>
+                        Email
+                        <input type="email" id="inputEmail" required>
+                    </label>
+                </div>
+
+                <div class="form-grid">
+                    <label>
+                        Phone
+                        <input type="tel" id="inputPhone">
+                    </label>
+                    <label>
+                        Department
+                        <select id="inputDept">
+                            <option value="IT">IT</option>
+                            <option value="Sales">Sales</option>
+                            <option value="HR">HR</option>
+                            <option value="Finance">Finance</option>
+                            <option value="Operations">Operations</option>
+                        </select>
+                    </label>
+                </div>
+
+                <div class="form-grid">
+                    <label>
+                        Designation
+                        <input type="text" id="inputDesignation">
+                    </label>
+                    <label>
+                        Gender
+                        <select id="inputGender">
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </label>
+                </div>
+
+                <div class="form-grid">
+                    <label>
+                        Date of Birth
+                        <input type="date" id="inputDOB">
+                    </label>
+                    <label>
+                        Joining Date
+                        <input type="date" id="inputJoiningDate">
+                    </label>
+                </div>
+
+                <div class="form-grid full">
+                    <label>
+                        Address
+                        <input type="text" id="inputAddress">
+                    </label>
+                </div>
+
+                <div class="form-grid full">
+                    <label>
+                        Role
+                        <input type="text" id="inputRole">
+                    </label>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">💾 Save Changes</button>
+                    <button type="button" class="btn btn-secondary" onclick="toggleEditMode()">❌ Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="navigation.js"></script>
+<script>
+// Load user profile from database
+async function loadUserProfile() {
+    const user = getUser();
+    if (user && user.username) {
+        const employeeData = await fetchEmployeeData(user.username);
+        if (employeeData) {
+            document.getElementById('displayName').textContent = employeeData.username || 'Unknown';
+            document.getElementById('displayEmail').textContent = employeeData.email || 'N/A';
+            document.getElementById('displayPhone').textContent = employeeData.mobile || 'N/A';
+            document.getElementById('displayDept').textContent = employeeData.department || 'N/A';
+            document.getElementById('displayDesignation').textContent = employeeData.role || 'Employee';
+            document.getElementById('displayRole').textContent = employeeData.role || 'Employee';
+        }
+    }
+}
+
+document.addEventListener('DOMContentLoaded', loadUserProfile);
+
+function toggleEditMode() {
+    const profileView = document.getElementById('profileView');
+    const editView = document.getElementById('editView');
+    
+    profileView.classList.toggle('hidden');
+    editView.classList.toggle('hidden');
+    
+    if (!editView.classList.contains('hidden')) {
+        populateForm();
+    }
+}
+
+function populateForm() {
+    document.getElementById('inputName').value = document.getElementById('displayName').textContent;
+    document.getElementById('inputEmail').value = document.getElementById('displayEmail').textContent;
+    document.getElementById('inputPhone').value = document.getElementById('displayPhone').textContent;
+    document.getElementById('inputDept').value = document.getElementById('displayDept').textContent;
+    document.getElementById('inputDesignation').value = document.getElementById('displayDesignation').textContent;
+    document.getElementById('inputGender').value = document.getElementById('displayGender').textContent;
+    document.getElementById('inputDOB').value = document.getElementById('displayDOB').textContent;
+    document.getElementById('inputAddress').value = document.getElementById('displayAddress').textContent;
+    document.getElementById('inputJoiningDate').value = document.getElementById('displayJoiningDate').textContent;
+    document.getElementById('inputRole').value = document.getElementById('displayRole').textContent;
+}
+
+function saveProfile(event) {
+    event.preventDefault();
+    
+    document.getElementById('displayName').textContent = document.getElementById('inputName').value;
+    document.getElementById('displayEmail').textContent = document.getElementById('inputEmail').value;
+    document.getElementById('displayPhone').textContent = document.getElementById('inputPhone').value;
+    document.getElementById('displayDept').textContent = document.getElementById('inputDept').value;
+    document.getElementById('displayDesignation').textContent = document.getElementById('inputDesignation').value;
+    document.getElementById('displayGender').textContent = document.getElementById('inputGender').value;
+    document.getElementById('displayDOB').textContent = document.getElementById('inputDOB').value;
+    document.getElementById('displayAddress').textContent = document.getElementById('inputAddress').value;
+    document.getElementById('displayJoiningDate').textContent = document.getElementById('inputJoiningDate').value;
+    document.getElementById('displayRole').textContent = document.getElementById('inputRole').value;
+    
+    alert('✅ Profile updated successfully!');
+    toggleEditMode();
+}
+
+function goBack() {
+    if (document.referrer) {
+        window.history.back();
+    } else {
+        redirectTo('admin-dashboard');
+    }
+}
+</script>
+<script src="navigation-icons.js"></script>
+
+</body>
+</html>

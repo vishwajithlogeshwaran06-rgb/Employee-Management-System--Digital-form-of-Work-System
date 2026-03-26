@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - View Employee Documents</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <script src="navigation.js"></script>
+    <link rel="stylesheet" href="chatbot.css">
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Poppins', sans-serif;
+            background: #eef7f5;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2dd4bf, #0f766e);
+            color: white;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .profile {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: white;
+            color: #0f766e;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+        }
+
+        .main {
+            display: flex;
+            height: calc(100vh - 80px);
+        }
+
+        .sidebar {
+            width: 260px;
+            background: white;
+            padding: 20px;
+            border-right: 2px solid #2dd4bf;
+            overflow-y: auto;
+        }
+
+        .sidebar h3 {
+            color: #0f766e;
+            margin-bottom: 15px;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .menu-item {
+            padding: 12px 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            border: 1px solid #2dd4bf;
+            color: #0f766e;
+            font-weight: 500;
+            transition: 0.3s;
+        }
+
+        .menu-item:hover, .menu-item.active {
+            background: #2dd4bf;
+            color: white;
+        }
+
+        .content {
+            flex: 1;
+            padding: 40px;
+            background: linear-gradient(180deg, rgba(14,116,110,0.03), rgba(45,212,191,0.02));
+            min-height: calc(100vh - 80px);
+        }
+
+        .search-section {
+            background: white;
+            border-radius: 12px;
+            border: 2px solid #2dd4bf;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .search-section h2 {
+            color: #0f766e;
+            margin-bottom: 20px;
+        }
+
+        .search-form {
+            display: flex;
+            gap: 15px;
+            align-items: end;
+            flex-wrap: wrap;
+        }
+
+        .form-group {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: #333;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .search-btn {
+            padding: 10px 20px;
+            background: #2dd4bf;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 500;
+            transition: 0.3s;
+        }
+
+        .search-btn:hover {
+            background: #0f766e;
+        }
+
+        .employee-info {
+            background: white;
+            border-radius: 12px;
+            border: 2px solid #2dd4bf;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            padding: 30px;
+            margin-bottom: 30px;
+            display: none;
+        }
+
+        .employee-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .detail-item {
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .detail-label {
+            font-weight: 600;
+            color: #2dd4bf;
+            font-size: 14px;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+
+        .detail-value {
+            color: #333;
+            font-size: 16px;
+        }
+
+        .documents-section {
+            background: linear-gradient(135deg, #ffffff, #f7fdfa);
+            border-radius: 12px;
+            border: 1px solid rgba(45,212,191,0.25);
+            box-shadow: 0 6px 18px rgba(15,118,110,0.06);
+            padding: 24px;
+            display: none;
+        }
+
+        .section-title {
+            color: #0f766e;
+            margin-bottom: 20px;
+            font-size: 20px;
+        }
+
+        .document-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 18px;
+            align-items: start;
+        }
+
+
+        .document-card {
+            background: white;
+            border-radius: 10px;
+            padding: 18px;
+            text-align: center;
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            min-height: 160px;
+        }
+
+        .document-card:hover {
+            box-shadow: 0 12px 30px rgba(15,118,110,0.08);
+            transform: translateY(-6px);
+        }
+
+        .document-icon {
+            font-size: 44px;
+            width: 72px;
+            height: 72px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg,#e6fffb,#eafaf7);
+            border-radius: 12px;
+        }
+
+        .document-name {
+            font-weight: 700;
+            color: #0f766e;
+            margin-bottom: 6px;
+            font-size: 15px;
+            text-align: center;
+        }
+
+        .document-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .download-btn {
+            padding: 8px 16px;
+            background: #2dd4bf;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: 0.3s;
+        }
+
+        .download-btn:hover {
+            background: #0f766e;
+        }
+
+        .view-btn {
+            padding: 8px 16px;
+            background: #6c757d;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: 0.3s;
+        }
+
+        .view-btn:hover {
+            background: #5a6268;
+        }
+        .document-card {
+    border: 1px solid rgba(45,212,191,0.3);
+}
+
+.document-card span {
+    font-weight: 600;
+}
+
+button:hover {
+    transform: scale(1.05);
+}
+    </style>
+    <link rel="stylesheet" href="navigation-icons.css">
+</head>
+<body>
+    <div class="header">
+        <h1>📄 Employee Documents</h1>
+        <div class="profile-container" onclick="toggleDropdown(event)">
+            <div class="profile">A</div>
+            <span class="dropdown-arrow">▼</span>
+            <div class="dropdown-menu">
+                <button class="dropdown-item" onclick="redirectTo('profile')">👤 Profile</button>
+                <button class="dropdown-item" onclick="redirectTo('login')">🚪 Logout</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="main">
+        <div class="sidebar">
+            <h3>📊 Menu</h3>
+            <div class="menu-item" onclick="redirectTo('add-emp')">👥 Manage Employees</div>
+            <div class="menu-item" onclick="redirectTo('emp-attendence')">📋 Manage Attendance</div>
+            <div class="menu-item" onclick="redirectTo('shift-assignment')">🕐 Assign Duty & Shift</div>
+            <div class="menu-item" onclick="redirectTo('payroll')">💰 Auto Pay / Payroll</div>
+            <div class="menu-item" onclick="redirectTo('notifications-admin')">🔔 Notifications & Alerts</div>
+            <div class="menu-item active" onclick="redirectTo('admin-documents')">📄 View Documents</div>
+        </div>
+
+        <div class="content">
+            <div class="search-section">
+                <h2>Search Employee</h2>
+                <div class="search-form">
+                    <div class="form-group">
+                        <label for="employeeId">Employee ID</label>
+                        <input type="text" id="employeeId" placeholder="Enter Employee ID">
+                    </div>
+                    <div class="form-group">
+                        <label for="employeeName">Employee Name</label>
+                        <input type="text" id="employeeName" placeholder="Enter Employee Name">
+                    </div>
+                    <button class="search-btn" onclick="searchEmployee()">Search</button>
+                </div>
+            </div>
+
+            <div class="employee-info" id="employeeInfo">
+                <h3 class="section-title">Employee Information</h3>
+                <div class="employee-details" id="employeeDetails">
+                    <!-- Employee details will be populated here -->
+                </div>
+            </div>
+
+            <div class="documents-section" id="documentsSection">
+                <h3 class="section-title">Employee Documents</h3>
+                <div class="document-grid" id="documentsGrid">
+                    <!-- Documents will be populated here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="navigation.js"></script>
+    <script>
+        function toggleDropdown(event) {
+            event.stopPropagation();
+            const container = event.currentTarget;
+            container.classList.toggle('active');
+        }
+
+        document.addEventListener('click', function() {
+            const container = document.querySelector('.profile-container');
+            if (container) {
+                container.classList.remove('active');
+            }
+        });
+
+        // Load employee data from database dynamically
+        let employees = {};
+
+        async function loadEmployeesFromDatabase() {
+            const employeeList = await fetchAllEmployees();
+            employees = {};
+            if (employeeList && employeeList.length > 0) {
+                employeeList.forEach(emp => {
+                    employees[emp.employee_id] = {
+                        name: emp.username,
+                        department: emp.department || 'N/A',
+                        position: emp.role || 'Employee',
+                        documents: [
+                            { name: 'ID Card', type: 'id', icon: '🆔' },
+                            { name: 'Resume', type: 'resume', icon: '📄' },
+                            { name: 'Degree Certificate', type: 'certificate', icon: '🎓' },
+                            { name: 'Address Proof', type: 'address', icon: '🏠' }
+                        ]
+                    };
+                });
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', loadEmployeesFromDatabase);
+
+        function searchEmployee() {
+            const empId = document.getElementById('employeeId').value.trim().toUpperCase();
+            const empName = document.getElementById('employeeName').value.trim().toLowerCase();
+
+            let foundEmployee = null;
+
+            if (empId && employees[empId]) {
+                foundEmployee = { id: empId, ...employees[empId] };
+            } else if (empName) {
+                for (const [id, emp] of Object.entries(employees)) {
+                    if (emp.name.toLowerCase().includes(empName)) {
+                        foundEmployee = { id, ...emp };
+                        break;
+                    }
+                }
+            }
+
+            if (foundEmployee) {
+                // Try to load stored documents for this employee from localStorage (demo storage key: employeeDocuments_<ID>)
+                const storedKey = `employeeDocuments_${foundEmployee.id}`;
+                const stored = localStorage.getItem(storedKey);
+                if (stored) {
+                    try {
+                        const parsed = JSON.parse(stored);
+                        // If stored contains documents array, merge into foundEmployee
+                        if (parsed.documentsList) {
+                            foundEmployee.documents = parsed.documentsList;
+                        } else if (parsed.documents) {
+                            // convert object map to array
+                            foundEmployee.documents = Object.keys(parsed.documents).map(k => ({ name: k, type: k.toLowerCase().replace(/\s+/g,'_'), icon: '📄' }));
+                        }
+                    } catch (err) {
+                        console.warn('Failed to parse stored documents for', storedKey, err);
+                    }
+                }
+
+                displayEmployeeInfo(foundEmployee);
+                displayDocuments(foundEmployee);
+            } else {
+                alert('Employee not found. Please check the ID or name.');
+                hideResults();
+            }
+        }
+
+        function displayEmployeeInfo(employee) {
+            const infoDiv = document.getElementById('employeeInfo');
+            const detailsDiv = document.getElementById('employeeDetails');
+
+            detailsDiv.innerHTML = `
+                <div class="detail-item">
+                    <div class="detail-label">Employee ID</div>
+                    <div class="detail-value">${employee.id}</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">Name</div>
+                    <div class="detail-value">${employee.name}</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">Department</div>
+                    <div class="detail-value">${employee.department}</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">Position</div>
+                    <div class="detail-value">${employee.position}</div>
+                </div>
+            `;
+
+            infoDiv.style.display = 'block';
+        }
+
+        function displayDocuments(employee) {
+    const sectionDiv = document.getElementById('documentsSection');
+    const gridDiv = document.getElementById('documentsGrid');
+
+    const documents = employee.documents || [];
+
+    // ✅ FINAL RENDER
+    gridDiv.innerHTML = documents.map(doc => `
+        <div class="document-card">
+            <div class="document-icon">${doc.icon || '📄'}</div>
+            <div class="document-name">${doc.name}</div>
+
+            <div style="font-size:12px;color:#666;">
+                Status: <span id="status-${doc.name}">Pending</span>
+            </div>
+
+            <div class="document-actions">
+                <button class="view-btn" onclick="viewDocument('${employee.id}','${doc.type}')">View</button>
+                <button class="download-btn" onclick="downloadDocument('${employee.id}','${doc.type}')">Download</button>
+            </div>
+
+            <div class="document-actions">
+                <button style="background:green" onclick="approveDoc('${doc.name}')">Approve</button>
+                <button style="background:red" onclick="rejectDoc('${doc.name}')">Reject</button>
+            </div>
+        </div>
+    `).join('');
+
+    // ✅ LOAD SAVED STATUS AFTER RENDER
+    setTimeout(()=>{
+        documents.forEach(doc=>{
+            let status = localStorage.getItem("doc_"+doc.name);
+            if(status){
+                let el = document.getElementById("status-"+doc.name);
+                if(el) el.innerText = status;
+            }
+        });
+    },100);
+
+    sectionDiv.style.display = 'block';
+}
+
+            // Add payslip and attendance cards
+        
+        
+
+        function hideResults() {
+            document.getElementById('employeeInfo').style.display = 'none';
+            document.getElementById('documentsSection').style.display = 'none';
+        }
+
+        function viewDocument(empId, docType) {
+            // Try to load a stored blob/url for this document (demo)
+            const storedKey = `employeeDocuments_${empId}`;
+            const stored = localStorage.getItem(storedKey);
+            if (stored) {
+                try {
+                    const parsed = JSON.parse(stored);
+                    if (parsed.files && parsed.files[docType]) {
+                        openBlobFromData(parsed.files[docType].content, parsed.files[docType].mime, `${docType}_${empId}`);
+                        return;
+                    }
+                } catch (e) {
+                    console.warn('could not parse stored files', e);
+                }
+            }
+            alert(`Viewing ${docType} document for employee ${empId}`);
+        }
+
+        function downloadDocument(empId, docType) {
+            // Try to get stored file; otherwise create a placeholder
+            const storedKey = `employeeDocuments_${empId}`;
+            const stored = localStorage.getItem(storedKey);
+            if (stored) {
+                try {
+                    const parsed = JSON.parse(stored);
+                    if (parsed.files && parsed.files[docType]) {
+                        triggerDownload(parsed.files[docType].content, parsed.files[docType].mime, `${docType}_${empId}`);
+                        return;
+                    }
+                } catch (e) {
+                    console.warn('could not parse stored files', e);
+                }
+            }
+            const content = `Document: ${docType}\nEmployee: ${empId}\nThis is a generated placeholder.`;
+            triggerDownload(content, 'text/plain', `${docType}_${empId}.txt`);
+        }
+
+        function viewPayslip(empId) {
+            // Generate a simple payslip CSV and open
+            const csv = `Employee ID,${empId}\nMonth,January\nBasic,50000\nAllowances,5000\nDeductions,2000\nNet Pay,53000`;
+            openBlobFromData(csv, 'text/csv', `payslip_${empId}.csv`);
+        }
+
+        function downloadPayslip(empId) {
+            const csv = `Employee ID,${empId}\nMonth,January\nBasic,50000\nAllowances,5000\nDeductions,2000\nNet Pay,53000`;
+            triggerDownload(csv, 'text/csv', `payslip_${empId}.csv`);
+        }
+
+        function viewAttendance(empId) {
+            const csv = `Employee ID,${empId}\nDate,Status\n2026-01-01,Present\n2026-01-02,Absent\n2026-01-03,Present`;
+            openBlobFromData(csv, 'text/csv', `attendance_${empId}.csv`);
+        }
+
+        function downloadAttendance(empId) {
+            const csv = `Employee ID,${empId}\nDate,Status\n2026-01-01,Present\n2026-01-02,Absent\n2026-01-03,Present`;
+            triggerDownload(csv, 'text/csv', `attendance_${empId}.csv`);
+        }
+
+        // Helpers to create/open downloads
+        function triggerDownload(data, mime, filename) {
+            const blob = new Blob([data], { type: mime });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+        }
+
+        function openBlobFromData(data, mime, filename) {
+            const blob = new Blob([data], { type: mime });
+            const url = URL.createObjectURL(blob);
+            window.open(url, '_blank');
+            // we do not revoke immediately so the new tab can load it
+            setTimeout(() => URL.revokeObjectURL(url), 2000);
+        }
+    </script>
+<!-- CHATBOT -->
+<div id="chatbot-container"></div>
+
+<script>
+fetch("./chatbot.html")
+.then(res => res.text())
+.then(data => {
+    document.getElementById("chatbot-container").innerHTML = data;
+
+    let script = document.createElement("script");
+    script.src = "chatbot-admin.js"; // ✅ ADMIN
+    document.body.appendChild(script);
+
+    setTimeout(()=>{
+        localStorage.setItem("role","admin");
+        document.body.classList.add("admin-mode");
+    },200);
+});
+function approveDoc(name){
+    document.getElementById("status-"+name).innerText = "Approved";
+    localStorage.setItem("doc_"+name, "Approved");
+}
+
+function rejectDoc(name){
+    document.getElementById("status-"+name).innerText = "Rejected";
+    localStorage.setItem("doc_"+name, "Rejected");
+}
+</script>
+
+<script src="navigation-icons.js"></script>
+</body>
+</html>

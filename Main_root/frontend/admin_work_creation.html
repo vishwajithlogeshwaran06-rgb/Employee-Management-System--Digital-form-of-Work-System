@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assign Work to Employee</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="navigation-icons.css">
+    <link rel="stylesheet" href="chatbot.css">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #2dd4bf 0%, #0f766e 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding-top: 60px;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .header p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            align-items: start;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .card h2 {
+            color: #0f766e;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            color: #0f766e;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        input[type="text"],
+        input[type="date"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #2dd4bf;
+            border-radius: 8px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus,
+        input[type="date"]:focus,
+        textarea:focus,
+        select:focus {
+            outline: none;
+            border-color: #0f766e;
+            box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 30px;
+        }
+
+        button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: 'Poppins', sans-serif;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #2dd4bf, #0f766e);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(45, 212, 191, 0.4);
+        }
+
+        .btn-secondary {
+            background: #e0e0e0;
+            color: #0f766e;
+        }
+
+        .btn-secondary:hover {
+            background: #d0d0d0;
+        }
+
+        .work-list {
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        .work-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border-left: 4px solid #2dd4bf;
+        }
+
+        .work-item h3 {
+            color: #0f766e;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+
+        .work-item p {
+            color: #666;
+            font-size: 13px;
+            margin-bottom: 5px;
+        }
+
+        .work-item .meta {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 12px;
+            color: #0f766e;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .priority-high {
+            background: #fed7d7;
+            color: #c53030;
+        }
+
+        .priority-medium {
+            background: #feebc8;
+            color: #c05621;
+        }
+
+        .priority-low {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+
+        .status-pending {
+            background: #bee3f8;
+            color: #2c5282;
+        }
+
+        .status-in_progress {
+            background: #feebc8;
+            color: #7c2d12;
+        }
+
+        .status-completed {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+
+        .delete-btn {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .delete-btn:hover {
+            background: #dc2626;
+        }
+
+        .message {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .message.success {
+            background: #c6f6d5;
+            color: #22543d;
+            display: block;
+            border-left: 4px solid #48bb78;
+        }
+
+        .message.error {
+            background: #fed7d7;
+            color: #742a2a;
+            display: block;
+            border-left: 4px solid #fc8181;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 24px;
+            }
+
+            .card {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>
+                <i class="fa-solid fa-tasks"></i> Assign Work to Employee
+            </h1>
+            <p>Create and manage work assignments for your team</p>
+        </div>
+
+        <div class="main-content">
+            <!-- Work Creation Form -->
+            <div class="card">
+                <h2>
+                    <i class="fa-solid fa-plus-circle"></i> Create New Work
+                </h2>
+
+                <div id="createMessage" class="message"></div>
+
+                <form id="workForm">
+                    <div class="form-group">
+                        <label for="selectEmployee">
+                            <i class="fa-solid fa-user"></i> Select Employee
+                        </label>
+                        <select id="selectEmployee" required>
+                            <option value="">-- Choose Employee --</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="workTitle">
+                            <i class="fa-solid fa-heading"></i> Work Title
+                        </label>
+                        <input type="text" id="workTitle" placeholder="e.g., Fix Login Bug" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="workDescription">
+                            <i class="fa-solid fa-align-left"></i> Description
+                        </label>
+                        <textarea id="workDescription" placeholder="Detailed description of the work..." required></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="workPriority">
+                            <i class="fa-solid fa-exclamation-circle"></i> Priority
+                        </label>
+                        <select id="workPriority" required>
+                            <option value="low">Low</option>
+                            <option value="medium" selected>Medium</option>
+                            <option value="high">High</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="workDeadline">
+                            <i class="fa-solid fa-calendar"></i> Deadline
+                        </label>
+                        <input type="date" id="workDeadline">
+                    </div>
+
+                    <div class="button-group">
+                        <button type="submit" class="btn-primary">
+                            <i class="fa-solid fa-save"></i> Create Work
+                        </button>
+                        <button type="reset" class="btn-secondary">
+                            <i class="fa-solid fa-redo"></i> Clear Form
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Work List -->
+            <div class="card">
+                <h2>
+                    <i class="fa-solid fa-list"></i> Recently Created Work
+                </h2>
+
+                <div class="work-list" id="workList">
+                    <p style="text-align: center; color: #999; padding: 20px;">No work created yet. Create your first work assignment!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="navigation.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+
+    <script>
+        let allEmployees = [];
+        let allWork = [];
+
+        // Load employees on page load
+        async function loadEmployees() {
+            try {
+                const response = await fetchAllEmployees();
+                if (response && response.length > 0) {
+                    allEmployees = response;
+                    populateEmployeeDropdown();
+                }
+            } catch (error) {
+                console.error('Error loading employees:', error);
+                showMessage('Error loading employees', 'error');
+            }
+        }
+
+        function populateEmployeeDropdown() {
+            const select = document.getElementById('selectEmployee');
+            allEmployees.forEach(emp => {
+                const option = document.createElement('option');
+                option.value = emp.id;
+                option.textContent = `${emp.username} (${emp.employee_id})`;
+                select.appendChild(option);
+            });
+        }
+
+        // Load all work
+        async function loadAllWork() {
+            try {
+                const response = await axios.get('http://127.0.0.1:8000/api/work/all/');
+                if (response.data && response.data.work) {
+                    allWork = response.data.work;
+                    displayWorkList();
+                }
+            } catch (error) {
+                console.error('Error loading work:', error);
+            }
+        }
+
+        function displayWorkList() {
+            const workListDiv = document.getElementById('workList');
+            
+            if (allWork.length === 0) {
+                workListDiv.innerHTML = '<p style="text-align: center; color: #999; padding: 20px;">No work created yet.</p>';
+                return;
+            }
+
+            workListDiv.innerHTML = allWork.slice(0, 10).map(work => {
+                const employee = allEmployees.find(e => e.id === work.employee_id);
+                const empName = employee ? employee.username : 'Unknown';
+                
+                return `
+                    <div class="work-item">
+                        <div style="display: flex; justify-content: space-between; align-items: start;">
+                            <div style="flex: 1;">
+                                <h3>${work.title}</h3>
+                                <p><strong>Assigned to:</strong> ${empName}</p>
+                                <p>${work.description.substring(0, 80)}${work.description.length > 80 ? '...' : ''}</p>
+                            </div>
+                            <button class="delete-btn" onclick="deleteWork(${work.id})">
+                                <i class="fa-solid fa-trash"></i> Delete
+                            </button>
+                        </div>
+                        <div class="meta">
+                            <span class="badge priority-${work.priority}">
+                                <i class="fa-solid fa-chart-line"></i> ${work.priority.charAt(0).toUpperCase() + work.priority.slice(1)}
+                            </span>
+                            <span class="badge status-${work.status}">
+                                <i class="fa-solid fa-circle"></i> ${work.status.charAt(0).toUpperCase() + work.status.slice(1)}
+                            </span>
+                            <span class="meta-item">
+                                <i class="fa-solid fa-calendar"></i> ${work.deadline || 'No deadline'}
+                            </span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Create work
+        document.getElementById('workForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const employeeId = document.getElementById('selectEmployee').value;
+            const title = document.getElementById('workTitle').value;
+            const description = document.getElementById('workDescription').value;
+            const priority = document.getElementById('workPriority').value;
+            const deadline = document.getElementById('workDeadline').value;
+
+            const user = getUser();
+            const assignedBy = user ? user.username : 'admin';
+
+            try {
+                const response = await axios.post('http://127.0.0.1:8000/api/work/create/', {
+                    employee_id: employeeId,
+                    title: title,
+                    description: description,
+                    assigned_by: assignedBy,
+                    priority: priority,
+                    deadline: deadline || null
+                });
+
+                showMessage('✅ Work assigned successfully!', 'success');
+                document.getElementById('workForm').reset();
+                loadAllWork();
+            } catch (error) {
+                console.error('Error creating work:', error);
+                showMessage('❌ Error creating work. Please try again.', 'error');
+            }
+        });
+
+        // Delete work
+        async function deleteWork(workId) {
+            if (!confirm('Are you sure you want to delete this work?')) {
+                return;
+            }
+
+            try {
+                await axios.delete(`http://127.0.0.1:8000/api/work/delete/${workId}/`);
+                showMessage('✅ Work deleted successfully!', 'success');
+                loadAllWork();
+            } catch (error) {
+                console.error('Error deleting work:', error);
+                showMessage('❌ Error deleting work.', 'error');
+            }
+        }
+
+        function showMessage(message, type) {
+            const messageDiv = document.getElementById('createMessage');
+            messageDiv.textContent = message;
+            messageDiv.className = `message ${type}`;
+            
+            setTimeout(() => {
+                messageDiv.className = 'message';
+            }, 4000);
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            loadEmployees();
+            loadAllWork();
+            setInterval(loadAllWork, 5000); // Refresh every 5 seconds
+        });
+    </script>
+
+    <!-- CHATBOT -->
+    <div id="chatbot-container"></div>
+    <script>
+        fetch("chatbot.html")
+            .then(res => res.text())
+            .then(data => {
+                document.getElementById("chatbot-container").innerHTML = data;
+            });
+    </script>
+    <script src="chatbot-admin.js"></script>
+    <script>
+        localStorage.setItem("role", "admin");
+    </script>
+    <script src="navigation-icons.js"></script>
+</body>
+
+</html>

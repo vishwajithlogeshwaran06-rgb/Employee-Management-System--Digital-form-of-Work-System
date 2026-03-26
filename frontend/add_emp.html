@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Manage Employees</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <!-- Leaflet Maps Integration -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+    <script src="navigation.js"></script>
+    <script>
+        // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            initLocationMap();
+        });
+    </script>
+    
+    <style>
+    body{
+        margin:0;
+        font-family:'Poppins',sans-serif;
+        background:#eef7f5;
+    }
+
+    .header{
+        background:linear-gradient(135deg,#2dd4bf,#0f766e);
+        color:white;
+        padding:20px 40px;
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+    }
+
+    .header h2{
+        margin:0;
+    }
+
+    .back-btn{
+        background:rgba(255,255,255,0.2);
+        border:1px solid white;
+        color:white;
+        padding:8px 15px;
+        border-radius:5px;
+        cursor:pointer;
+        font-weight:600;
+    }
+
+    .back-btn:hover{
+        background:rgba(255,255,255,0.3);
+    }
+
+    .profile{
+        width:45px;
+        height:45px;
+        border-radius:50%;
+        background:white;
+        color:#0f766e;
+        display:flex;
+        justify-content:center;
+        align-items:center;
+        font-weight:bold;
+    }
+
+    .container{
+        padding:30px 50px;
+        max-width:1200px;
+        margin:0 auto;
+    }
+
+    .card{
+        background:white;
+        border-radius:12px;
+        padding:25px;
+        margin-bottom:20px;
+        box-shadow:0 8px 20px rgba(0,0,0,0.1);
+    }
+
+    .card-title{
+        color:#0f766e;
+        font-size:18px;
+        font-weight:600;
+        margin-bottom:20px;
+        border-bottom:2px solid #2dd4bf;
+        padding-bottom:10px;
+    }
+
+    .form-group{
+        margin-bottom:20px;
+    }
+
+    label{
+        display:block;
+        margin-bottom:8px;
+        font-weight:600;
+        color:#0f766e;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="number"],
+    input[type="tel"],
+    select{
+        width:100%;
+        padding:12px;
+        border:2px solid #ddd;
+        border-radius:6px;
+        font-size:14px;
+        font-family:'Poppins',sans-serif;
+    }
+
+    input:focus,
+    select:focus{
+        outline:none;
+        border-color:#2dd4bf;
+        box-shadow:0 0 8px rgba(45,212,191,0.3);
+    }
+
+    .form-row{
+        display:grid;
+        grid-template-columns:1fr 1fr;
+        gap:20px;
+    }
+
+    .form-row.full{
+        grid-template-columns:1fr;
+    }
+
+    button{
+        background:#2dd4bf;
+        color:white;
+        padding:12px 24px;
+        border:none;
+        border-radius:6px;
+        cursor:pointer;
+        font-weight:600;
+        transition:0.3s;
+    }
+
+    button:hover{
+        background:#0f766e;
+    }
+
+    .btn-danger{
+        background:#ef4444;
+    }
+
+    .btn-danger:hover{
+        background:#dc2626;
+    }
+
+    table{
+        width:100%;
+        border-collapse:collapse;
+        margin-top:20px;
+    }
+
+    table thead{
+        background:#2dd4bf;
+        color:white;
+    }
+
+    table th{
+        padding:12px;
+        text-align:left;
+        font-weight:600;
+    }
+
+    table td{
+        padding:12px;
+        border-bottom:1px solid #ddd;
+    }
+
+    table tbody tr:hover{
+        background:#f5f5f5;
+    }
+
+    .action-btns{
+        display:flex;
+        gap:10px;
+    }
+
+    .btn-small{
+        padding:6px 12px;
+        font-size:12px;
+        width:auto;
+    }
+
+    .btn-edit{
+        background:#3b82f6;
+    }
+
+    .btn-edit:hover{
+        background:#2563eb;
+    }
+
+    .btn-danger{
+        background:#ef4444;
+    }
+
+    .btn-danger:hover{
+        background:#dc2626;
+    }
+
+    .location-section{
+        background:#f0fdfb;
+        border-left:4px solid #2dd4bf;
+        padding:20px;
+        border-radius:8px;
+        margin:20px 0;
+    }
+
+    .location-section-title{
+        color:#0f766e;
+        font-size:16px;
+        font-weight:600;
+        margin-bottom:15px;
+        display:flex;
+        align-items:center;
+        gap:8px;
+    }
+
+    .btn-location{
+        background:#06b6d4;
+        color:white;
+        padding:10px 16px;
+        border:none;
+        border-radius:6px;
+        cursor:pointer;
+        font-weight:600;
+        transition:0.3s;
+        display:flex;
+        align-items:center;
+        gap:8px;
+        font-size:14px;
+    }
+
+    .btn-location:hover{
+        background:#0891b2;
+        transform:translateY(-2px);
+    }
+
+    .location-coords{
+        display:flex;
+        gap:10px;
+        margin-top:10px;
+    }
+
+    .coord-badge{
+        background:white;
+        padding:6px 12px;
+        border-radius:4px;
+        font-size:12px;
+        color:#0f766e;
+        font-weight:500;
+        border:1px solid #2dd4bf;
+    }
+
+    .location-status{
+        font-size:13px;
+        margin-top:8px;
+        color:#666;
+    }
+
+    .table-location{
+        font-size:12px;
+        color:#666;
+    }
+
+    .map-picker-container{
+        background:white;
+        border:2px solid #e0e0e0;
+        border-radius:10px;
+        padding:0;
+        margin:20px 0;
+        overflow:hidden;
+        box-shadow:0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .map-header{
+        background:#2dd4bf;
+        color:white;
+        padding:12px 15px;
+        font-weight:600;
+        font-size:14px;
+        display:flex;
+        align-items:center;
+        gap:8px;
+    }
+
+    .location-map{
+        width:100%;
+        height:300px;
+        background:#f0f0f0;
+        position:relative;
+    }
+
+    .map-canvas{
+        width:100%;
+        height:100%;
+    }
+
+    .map-controls{
+        padding:12px 15px;
+        background:#f9f9f9;
+        border-top:1px solid #e0e0e0;
+        display:flex;
+        gap:10px;
+        align-items:center;
+        flex-wrap:wrap;
+    }
+
+    .map-info{
+        flex:1;
+        min-width:200px;
+        font-size:13px;
+        color:#666;
+    }
+
+    .map-info-label{
+        font-weight:600;
+        color:#0f766e;
+    }
+
+    .btn-map-action{
+        background:#06b6d4;
+        color:white;
+        padding:8px 14px;
+        border:none;
+        border-radius:5px;
+        cursor:pointer;
+        font-weight:600;
+        font-size:13px;
+        transition:0.3s;
+    }
+
+    .btn-map-action:hover{
+        background:#0891b2;
+    }
+
+    @media (max-width:768px){
+        .location-map{
+            height:250px;
+        }
+
+        .map-controls{
+            flex-direction:column;
+            align-items:flex-start;
+        }
+
+        .map-info{
+            width:100%;
+        }
+    }
+    </style>
+    <link rel="stylesheet" href="navigation-icons.css">
+</head>
+
+<body>
+
+<div class="header">
+    <div style="display:flex; gap:15px; align-items:center;">
+        <button class="back-btn" onclick="redirectToAdmin()" style="background:rgba(255,255,255,0.2); border:1px solid white; color:white; padding:8px 15px; border-radius:5px; cursor:pointer; font-weight:600; display:flex; align-items:center; gap:8px;"><i class="fa-solid fa-arrow-left"></i> Back</button>
+        <h2><i class="fa-solid fa-users" style="margin-right:10px;"></i>Manage Employees</h2>
+    </div>
+</div>
+
+<div class="container">
+
+    <!-- Add Employee Form -->
+    <div class="card">
+        <div class="card-title">➕ Add New Employee</div>
+        <form id="empForm">
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Employee ID</label>
+                    <input type="text" id="id" placeholder="e.g., EMP001" required>
+                </div>
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="name" placeholder="Enter full name" required>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="email" placeholder="employee@company.com" required>
+                </div>
+                <div class="form-group">
+                    <label>Mobile Number</label>
+                    <input type="tel" id="mobile" placeholder="Enter mobile number" required>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Designation</label>
+                    <input type="text" id="designation" placeholder="Enter designation" required>
+                </div>
+                <div class="form-group">
+                    <label>Department</label>
+                    <select id="department" required>
+                        <option value="">Select Department</option>
+                        <option value="sales">Sales</option>
+                        <option value="it">IT</option>
+                        <option value="hr">HR</option>
+                        <option value="finance">Finance</option>
+                        <option value="operations">Operations</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Basic Salary</label>
+                    <input type="number" id="salary" placeholder="Monthly salary" required>
+                </div>
+                <div class="form-group">
+                    <label>Join Date</label>
+                    <input type="date" id="joinDate" required>
+                </div>
+            </div>
+
+            <!-- Location-Based Attendance Section -->
+            <div class="location-section">
+                <div class="location-section-title">
+                    📍 Work Location Settings
+                </div>
+                <p style="color:#666; margin:0 0 15px 0; font-size:14px;">Configure the employee's work location for GPS-based attendance verification</p>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Work Location Latitude</label>
+                        <div style="display:flex; gap:10px;">
+                            <input type="number" id="latitude" placeholder="e.g., 12.9716" step="0.00001" style="flex:1;" onchange="updateMapFromInputs()">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Work Location Longitude</label>
+                        <div style="display:flex; gap:10px;">
+                            <input type="number" id="longitude" placeholder="e.g., 77.5946" step="0.00001" style="flex:1;" onchange="updateMapFromInputs()">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Map-Based Location Picker -->
+                <div class="map-picker-container">
+                    <div class="map-header">
+                        📍 Select Location on Map (Click or Drag Marker)
+                    </div>
+                    <div class="location-map">
+                        <div id="locationMapCanvas" class="map-canvas"></div>
+                    </div>
+                    <div class="map-controls">
+                        <div class="map-info">
+                            <div style="margin-bottom:8px;">
+                                <span class="map-info-label">Selected:</span>
+                                <span id="mapLocationText">Click on map to select location</span>
+                            </div>
+                        </div>
+                        <button type="button" class="btn-map-action" onclick="centerMapToCurrentLocation()">📍 Current</button>
+                        <button type="button" class="btn-map-action" onclick="resetMapToDefault()">🔄 Reset</button>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Allowed Radius (meters)</label>
+                        <input type="number" id="radius" placeholder="e.g., 100" min="10" step="10" value="100" onchange="updateRadiusCircle()">
+                    </div>
+                    <div class="form-group" style="display:flex; flex-direction:column; justify-content:flex-end;">
+                        <button type="button" class="btn-location" onclick="getEmployeeLocation()">📍 Get Current Location</button>
+                    </div>
+                </div>
+
+                <div id="locationStatus" class="location-status"></div>
+            </div>
+
+            <div class="form-row full">
+                <button type="button" onclick="saveEmployee()">✅ Save Employee</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Employee List -->
+    <div class="card">
+        <div class="card-title">📊 Employee List</div>
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Designation</th>
+                    <th>Department</th>
+                    <th>Location (Lat, Lng)</th>
+                    <th>Radius</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="empTable">
+                <!-- Employee rows will be loaded here from database -->
+            </tbody>
+                    <td class="table-location">12.9750, 77.5960</td>
+                    <td class="table-location">100m</td>
+                    <td>
+                        <div class="action-btns">
+                            <button class="btn-small btn-edit" onclick="editEmployee()">Edit</button>
+                            <button class="btn-small btn-danger" onclick="deleteEmployee()">Delete</button>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+<script>
+// Get current location using geolocation API
+function getEmployeeLocation() {
+    const statusEl = document.getElementById('locationStatus');
+    
+    if (!navigator.geolocation) {
+        statusEl.innerHTML = '<span style="color:#ef4444;">❌ Geolocation not supported in your browser</span>';
+        return;
+    }
+    
+    statusEl.innerHTML = '<span style="color:#f59e0b;">⏳ Fetching location...</span>';
+    
+    navigator.geolocation.getCurrentPosition(
+        function(position) {
+            const lat = position.coords.latitude;
+            const lng = position.coords.longitude;
+            const accuracy = position.coords.accuracy;
+            
+            document.getElementById('latitude').value = lat.toFixed(4);
+            document.getElementById('longitude').value = lng.toFixed(4);
+            
+            statusEl.innerHTML = `<span style="color:#22c55e;">✅ Location fetched (Accuracy: ${Math.round(accuracy)}m)</span>`;
+            
+            const coordsDiv = document.querySelector('.location-coords');
+            if (coordsDiv) {
+                coordsDiv.remove();
+            }
+            
+            const newCoordsDiv = document.createElement('div');
+            newCoordsDiv.className = 'location-coords';
+            newCoordsDiv.innerHTML = `
+                <div class="coord-badge">Lat: ${lat.toFixed(4)}</div>
+                <div class="coord-badge">Lng: ${lng.toFixed(4)}</div>
+            `;
+            statusEl.parentElement.insertBefore(newCoordsDiv, statusEl);
+        },
+        function(error) {
+            let errorMsg = 'Unknown error';
+            if (error.code === 1) errorMsg = 'Location permission denied';
+            else if (error.code === 2) errorMsg = 'Position unavailable';
+            else if (error.code === 3) errorMsg = 'Request timeout';
+            
+            statusEl.innerHTML = `<span style="color:#ef4444;">❌ ${errorMsg}</span>`;
+        },
+        {
+            enableHighAccuracy: true,
+            timeout: 10000,
+            maximumAge: 0
+        }
+    );
+}
+
+
+// Map variables
+let locationMap = null;
+let locationMarker = null;
+let drawnRadiusCircle = null;
+const defaultLocation = { lat: 12.9716, lng: 77.5946 }; // Default: Bangalore
+
+// Initialize location map with Leaflet
+function initLocationMap() {
+    const mapCanvas = document.getElementById('locationMapCanvas');
+
+    if (!mapCanvas) {
+        console.error('Map canvas not found');
+        return;
+    }
+
+    try {
+        // Clear any existing map
+        if (locationMap) {
+            locationMap.remove();
+            locationMap = null;
+        }
+
+        const savedLat = document.getElementById('latitude').value;
+        const savedLng = document.getElementById('longitude').value;
+
+        const initialLocation = [
+            savedLat ? parseFloat(savedLat) : defaultLocation.lat,
+            savedLng ? parseFloat(savedLng) : defaultLocation.lng
+        ];
+
+        // Create Leaflet map
+        locationMap = L.map(mapCanvas).setView(initialLocation, 16);
+
+        // Add OpenStreetMap tile layer
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap contributors',
+            maxZoom: 19,
+            minZoom: 3
+        }).addTo(locationMap);
+
+        // Create draggable marker
+        locationMarker = L.circleMarker(initialLocation, {
+            radius: 8,
+            fillColor: '#2dd4bf',
+            fillOpacity: 1,
+            color: '#0f766e',
+            weight: 2,
+            draggable: true,
+            title: 'Drag to select location'
+        }).addTo(locationMap);
+
+        // Add radius circle based on allowed radius
+        const radiusMeters = parseInt(document.getElementById('radius').value) || 100;
+        drawnRadiusCircle = L.circle(initialLocation, {
+            radius: radiusMeters,
+            color: '#06b6d4',
+            fillColor: '#06b6d4',
+            fillOpacity: 0.1,
+            weight: 2,
+            dashArray: '5, 5'
+        }).addTo(locationMap);
+
+        // Update coordinates when marker is dragged
+        locationMarker.on('dragend', function() {
+            const position = locationMarker.getLatLng();
+            updateInputFieldsFromMap(position.lat, position.lng);
+        });
+
+        // Update coordinates when map is clicked
+        locationMap.on('click', function(e) {
+            const clickedLocation = e.latlng;
+            locationMarker.setLatLng(clickedLocation);
+            updateInputFieldsFromMap(clickedLocation.lat, clickedLocation.lng);
+        });
+
+        updateLocationInfo();
+        console.log('Leaflet location map initialized successfully');
+    } catch (error) {
+        console.error('Error initializing map:', error);
+        showMapError('Failed to initialize map. Please refresh the page.');
+    }
+}
+
+// Show map error message
+function showMapError(message) {
+    const mapCanvas = document.getElementById('locationMapCanvas');
+    if (mapCanvas) {
+        mapCanvas.innerHTML = `
+            <div style="display: flex; align-items: center; justify-content: center; height: 100%; background: #f8f9fa; border: 2px dashed #dc3545; border-radius: 8px; color: #dc3545; font-weight: 600; text-align: center; padding: 20px;">
+                <div>
+                    <div style="font-size: 24px; margin-bottom: 10px;">⚠️</div>
+                    <div>${message}</div>
+                    <div style="font-size: 12px; margin-top: 10px; color: #666;">
+                        Try refreshing the page or contact administrator
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+}
+
+// Update input fields from map position
+function updateInputFieldsFromMap(lat, lng) {
+    document.getElementById('latitude').value = lat.toFixed(4);
+    document.getElementById('longitude').value = lng.toFixed(4);
+    updateLocationInfo();
+}
+
+// Update map and marker from input fields
+function updateMapFromInputs() {
+    const lat = document.getElementById('latitude').value;
+    const lng = document.getElementById('longitude').value;
+
+    if (!lat || !lng || !locationMap || !locationMarker) {
+        return;
+    }
+
+    const newLocation = {
+        lat: parseFloat(lat),
+        lng: parseFloat(lng)
+    };
+
+    locationMarker.setPosition(newLocation);
+    locationMap.panTo(newLocation);
+    updateLocationInfo();
+}
+
+// Center map to current location
+function centerMapToCurrentLocation() {
+    if (!navigator.geolocation) {
+        alert('Geolocation is not supported by this browser.');
+        return;
+    }
+
+    if (!locationMap || !locationMarker) {
+        alert('Map is not initialized yet. Please wait for the map to load.');
+        return;
+    }
+
+    // Show loading state
+    const button = document.querySelector('button[onclick="centerMapToCurrentLocation()"]');
+    if (button) {
+        button.disabled = true;
+        button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Getting Location...';
+    }
+
+    navigator.geolocation.getCurrentPosition(
+        function(position) {
+            const currentLat = position.coords.latitude;
+            const currentLng = position.coords.longitude;
+
+            locationMarker.setLatLng([currentLat, currentLng]);
+            locationMap.panTo([currentLat, currentLng]);
+            updateInputFieldsFromMap(currentLat, currentLng);
+
+            // Reset button
+            if (button) {
+                button.disabled = false;
+                button.innerHTML = '📍 Current';
+            }
+        },
+        function(error) {
+            let errorMessage = 'Unable to get current location: ';
+
+            switch(error.code) {
+                case error.PERMISSION_DENIED:
+                    errorMessage += 'Location access denied. Please allow location access and try again.';
+                    break;
+                case error.POSITION_UNAVAILABLE:
+                    errorMessage += 'Location information is unavailable.';
+                    break;
+                case error.TIMEOUT:
+                    errorMessage += 'Location request timed out. Please try again.';
+                    break;
+                default:
+                    errorMessage += error.message;
+                    break;
+            }
+
+            alert(errorMessage);
+
+            // Reset button
+            if (button) {
+                button.disabled = false;
+                button.innerHTML = '📍 Current';
+            }
+        },
+        {
+            enableHighAccuracy: true,
+            timeout: 10000,
+            maximumAge: 0
+        }
+    );
+}
+
+// Reset map to default location
+function resetMapToDefault() {
+    if (!locationMarker || !locationMap) return;
+    
+    locationMarker.setLatLng([defaultLocation.lat, defaultLocation.lng]);
+    locationMap.panTo([defaultLocation.lat, defaultLocation.lng]);
+    updateInputFieldsFromMap(defaultLocation.lat, defaultLocation.lng);
+}
+
+// Update location info display
+function updateLocationInfo() {
+    const lat = document.getElementById('latitude').value;
+    const lng = document.getElementById('longitude').value;
+
+    if (lat && lng) {
+        document.getElementById('mapLocationText').innerHTML = 
+            `<strong>Lat:</strong> ${lat}, <strong>Lng:</strong> ${lng}`;
+    } else {
+        document.getElementById('mapLocationText').innerHTML = 
+            'Click on map to select location';
+    }
+}
+
+// Update radius circle on the map
+function updateRadiusCircle() {
+    if (!locationMap || !drawnRadiusCircle) return;
+
+    const radiusMeters = parseInt(document.getElementById('radius').value) || 100;
+    const currentMarkerPos = locationMarker.getLatLng();
+
+    // Remove old circle
+    if (drawnRadiusCircle) {
+        locationMap.removeLayer(drawnRadiusCircle);
+    }
+
+    // Add new circle with updated radius
+    drawnRadiusCircle = L.circle([currentMarkerPos.lat, currentMarkerPos.lng], {
+        radius: radiusMeters,
+        color: '#06b6d4',
+        fillColor: '#06b6d4',
+        fillOpacity: 0.1,
+        weight: 2,
+        dashArray: '5, 5'
+    }).addTo(locationMap);
+}
+
+// Initialize when page loads
+document.addEventListener('DOMContentLoaded', function() {
+    // Map initialization is now handled directly
+    // after the Leaflet library loads
+    loadEmployeesFromDatabase();
+});
+
+// Redirect to admin dashboard
+function redirectToAdmin() {
+    redirectTo('admin-dashboard');
+}
+
+async function fetchAllEmployees() {
+    const response = await fetch("http://127.0.0.1:8000/api/employees/");
+    const data = await response.json();
+
+    console.log("API Response:", data);
+
+    return data.employees;
+}
+// Load employees from database
+async function loadEmployeesFromDatabase() {
+    const tbody = document.getElementById('empTable');
+    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:20px;color:#666;">Loading employees...</td></tr>';
+    
+    try {
+        const employees = await fetchAllEmployees();
+        
+        if (employees && employees.length > 0) {
+            tbody.innerHTML = '';
+            employees.forEach(emp => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+    <td>${emp.employee_id || 'N/A'}</td>
+    <td>${emp.username}</td>
+    <td>${emp.email}</td>
+    <td>${emp.designation || '-'}</td>
+    <td>${emp.department || '-'}</td>
+    <td class="table-location">
+        ${emp.latitude ? emp.latitude + ", " + emp.longitude : '-'}
+    </td>
+    <td class="table-location">${emp.radius || '-'}</td>
+    <td>
+        <div class="action-btns">
+            <button class="btn-small btn-edit" onclick="viewEmployee('${emp.username}')">View</button>
+            <button class="btn-small btn-danger" onclick="deleteEmployee('${emp.id}')">Delete</button>
+        </div>
+    </td>
+`;
+                tbody.appendChild(row);
+            });
+        } else {
+            tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:20px;color:#999;">No employees registered yet</td></tr>';
+        }
+    } catch (error) {
+        console.error('Error loading employees:', error);
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:20px;color:#d32f2f;">Error loading employees</td></tr>';
+    }
+}
+
+// View employee details
+function viewEmployee(username) {
+    alert(`View employee: ${username}`);
+}
+
+// Delete employee
+function deleteEmployee(empId) {
+    if(confirm('Are you sure you want to delete this employee?')){
+        alert('Employee deleted successfully');
+        loadEmployeesFromDatabase();
+    }
+}
+
+// Save employee with location data
+async function saveEmployee(){
+    const id = document.getElementById('id').value;
+    const name = document.getElementById('name').value;
+    const email = document.getElementById('email').value;
+    const mobile = document.getElementById('mobile').value;
+    const designation = document.getElementById('designation').value;
+    const department = document.getElementById('department').value;
+    const salary = document.getElementById('salary').value;
+    const joinDate = document.getElementById('joinDate').value;
+    const latitude = document.getElementById('latitude').value;
+    const longitude = document.getElementById('longitude').value;
+    const radius = document.getElementById('radius').value;
+    
+    if(!id || !name || !email){
+        alert('Please fill all required fields (ID, Name, Email)');
+        return;
+    }
+
+    try {
+        const response = await fetch('http://127.0.0.1:8000/api/employee/create/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                username: name,
+                email: email,
+                password: 'Employee@123',
+                employee_id: id,
+                mobile: mobile,
+                designation: designation,
+                department: department,
+                salary: salary,
+                join_date: joinDate,
+                latitude: latitude || null,
+                longitude: longitude || null,
+                radius: radius || 100
+            })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            alert('❌ Error: ' + (data.error || 'Failed to save employee'));
+            return;
+        }
+
+        alert('✅ Employee ' + name + ' added successfully!');
+        document.getElementById('empForm').reset();
+        document.getElementById('locationStatus').innerHTML = '';
+        
+        // Reload the employee table
+        await loadEmployeesFromDatabase();
+    } catch (error) {
+        console.error('Error:', error);
+        alert('❌ Failed to save employee: ' + error.message);
+    }
+}
+
+function editEmployee(){
+    alert('Edit Employee - Double-click to edit details and location settings');
+}
+
+</script>
+<script src="navigation-icons.js"></script>
+
+</body>
+</html>

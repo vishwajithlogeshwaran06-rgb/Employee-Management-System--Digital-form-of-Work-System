@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Employee Notifications</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="chatbot.css">
+<script src="navigation.js"></script>
+<style>
+body{
+    margin:0;
+    font-family:'Poppins',sans-serif;
+    background:#eef7f5;
+}
+.header{
+    background:linear-gradient(135deg,#2dd4bf,#0f766e);
+    color:white;
+    padding:20px 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.container{
+    padding:30px 50px;
+}
+.card{
+    background:white;
+    border-radius:12px;
+    padding:15px 20px;
+    margin-bottom:15px;
+    box-shadow:0 5px 15px rgba(0,0,0,0.1);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+}
+.type{
+    font-size:13px;
+    color:#0f766e;
+    font-weight:600;
+}
+.msg{
+    font-size:15px;
+}
+.time{
+    font-size:12px;
+    color:#777;
+}
+.unread{
+    border-left:5px solid #2dd4bf;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="header">
+    <h2>Notifications</h2>
+</div>
+
+<div class="container">
+
+<div class="card unread">
+    <div>
+        <div class="type">Salary</div>
+        <div class="msg">Your January salary has been credited.</div>
+        <div class="time">Today, 10:30 AM</div>
+    </div>
+</div>
+
+<div class="card">
+    <div>
+        <div class="type">Attendance</div>
+        <div class="msg">You were marked late on 21 Jan.</div>
+        <div class="time">Yesterday, 9:15 AM</div>
+    </div>
+</div>
+
+<div class="card">
+    <div>
+        <div class="type">Shift Update</div>
+        <div class="msg">Your shift for tomorrow is 2 PM - 10 PM.</div>
+        <div class="time">20 Jan, 6:00 PM</div>
+    </div>
+</div>
+
+<div class="card">
+    <div>
+        <div class="type">Leave</div>
+        <div class="msg">Your leave request has been approved.</div>
+        <div class="time">18 Jan, 4:45 PM</div>
+    </div>
+</div>
+
+<div class="card">
+    <div>
+        <div class="type">Admin Notice</div>
+        <div class="msg">Salary will be credited one day early this month.</div>
+        <div class="time">15 Jan, 11:00 AM</div>
+    </div>
+</div>
+
+</div>
+<div id="chatbot-container"></div>
+
+
+<script>
+fetch("chatbot.html")
+.then(res => res.text())
+.then(data => {
+    document.getElementById("chatbot-container").innerHTML = data;
+});
+</script>
+
+<script src="chatbot.js"></script>
+<script src="navigation-icons.js"></script>
+</body>
+</html>

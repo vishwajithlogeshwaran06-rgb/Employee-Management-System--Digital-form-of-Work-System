@@ -1,0 +1,1905 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Work Management System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <script src="navigation.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #2dd4bf;
+            --secondary-color: #0f766e;
+            --success-color: #26C6DA;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --light-bg: #eef7f5;
+            --dark-bg: #1e293b;
+            --card-bg: #ffffff;
+            --text-color: #1e293b;
+            --border-color: #e2e8f0;
+            --sidebar-width: 250px;
+        }
+
+        body.dark-mode {
+            --card-bg: #2d3748;
+            --text-color: #e2e8f0;
+            --border-color: #4a5568;
+            background-color: var(--dark-bg);
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--light-bg);
+            color: var(--text-color);
+            line-height: 1.6;
+            transition: all 0.3s ease;
+        }
+
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        }
+
+        .login-box {
+            background: var(--card-bg);
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .login-box h1 {
+            text-align: center;
+            margin-bottom: 10px;
+            color: var(--primary-color);
+        }
+
+        .login-box p {
+            text-align: center;
+            color: #6b7280;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--text-color);
+        }
+
+        input[type="text"],
+        input[type="password"],
+        input[type="email"],
+        input[type="date"],
+        input[type="time"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid var(--border-color);
+            border-radius: 5px;
+            font-size: 14px;
+            background: var(--card-bg);
+            color: var(--text-color);
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus,
+        input[type="password"]:focus,
+        input[type="email"]:focus,
+        input[type="date"]:focus,
+        input[type="time"]:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 5px rgba(37, 99, 235, 0.5);
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background: var(--secondary-color);
+        }
+
+        button.secondary {
+            background: var(--border-color);
+            color: var(--text-color);
+            margin-top: 10px;
+        }
+
+        button.secondary:hover {
+            background: var(--border-color);
+            opacity: 0.8;
+        }
+
+        button.success {
+            background: var(--success-color);
+        }
+
+        button.danger {
+            background: var(--danger-color);
+        }
+
+        button.small {
+            padding: 8px 12px;
+            font-size: 12px;
+            width: auto;
+            margin-right: 5px;
+        }
+
+        .main-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: var(--sidebar-width);
+            background: var(--primary-color);
+            color: white;
+            padding: 20px 0;
+            position: fixed;
+            left: 0;
+            top: 0;
+            height: 100vh;
+            overflow-y: auto;
+            box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .sidebar-header {
+            padding: 0 20px 30px;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+            text-align: center;
+        }
+
+        .sidebar-header h2 {
+            font-size: 20px;
+            margin-bottom: 5px;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            margin-top: 20px;
+        }
+
+        .sidebar-menu li {
+            margin: 0;
+        }
+
+        .sidebar-menu a {
+            display: block;
+            padding: 15px 20px;
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-left: 4px solid transparent;
+        }
+
+        .sidebar-menu a:hover,
+        .sidebar-menu a.active {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border-left-color: white;
+        }
+
+        .sidebar-menu a i {
+            margin-right: 10px;
+            width: 20px;
+        }
+
+        .header {
+            margin-left: var(--sidebar-width);
+            background: var(--card-bg);
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .header h1 {
+            font-size: 24px;
+            color: var(--primary-color);
+        }
+
+        .header-right {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+        }
+
+        .content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            padding: 30px;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-header {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: var(--primary-color);
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 10px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 25px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(37, 99, 235, 0.3);
+        }
+
+        .stat-card h3 {
+            font-size: 12px;
+            text-transform: uppercase;
+            opacity: 0.9;
+            margin-bottom: 10px;
+        }
+
+        .stat-number {
+            font-size: 32px;
+            font-weight: bold;
+        }
+
+        .stat-card.success {
+            background: linear-gradient(135deg, var(--success-color), #059669);
+        }
+
+        .stat-card.warning {
+            background: linear-gradient(135deg, var(--warning-color), #d97706);
+        }
+
+        .stat-card.danger {
+            background: linear-gradient(135deg, var(--danger-color), #dc2626);
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        table thead {
+            background: var(--border-color);
+        }
+
+        table th {
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            color: var(--text-color);
+        }
+
+        table td {
+            padding: 12px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        table tbody tr:hover {
+            background: var(--border-color);
+            transition: background 0.2s;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .badge.success {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--success-color);
+        }
+
+        .badge.warning {
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--warning-color);
+        }
+
+        .badge.danger {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--danger-color);
+        }
+
+        .badge.primary {
+            background: rgba(37, 99, 235, 0.2);
+            color: var(--primary-color);
+        }
+
+        .form-container {
+            max-width: 600px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .shift-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .shift-card {
+            background: var(--card-bg);
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .shift-card:hover {
+            border-color: var(--primary-color);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+        }
+
+        .shift-card h4 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+
+        .shift-card p {
+            font-size: 13px;
+            color: #6b7280;
+        }
+
+        .assigned-employees {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .employee-tag {
+            display: inline-block;
+            background: var(--border-color);
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 12px;
+            margin: 3px;
+        }
+
+        .search-filter {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .search-filter input,
+        .search-filter select {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal.show {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .modal-header h2 {
+            color: var(--primary-color);
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--text-color);
+            width: auto;
+            padding: 0;
+        }
+
+        .close-btn:hover {
+            opacity: 0.7;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 60px;
+            }
+
+            .sidebar-header h2 {
+                font-size: 14px;
+            }
+
+            .sidebar-menu a {
+                padding: 15px 10px;
+                text-align: center;
+            }
+
+            .sidebar-menu a i {
+                margin: 0;
+            }
+
+            .content,
+            .header {
+                margin-left: 60px;
+            }
+
+            .header {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .search-filter {
+                flex-direction: column;
+            }
+
+            .search-filter input,
+            .search-filter select {
+                min-width: 100%;
+            }
+
+            table {
+                font-size: 12px;
+            }
+
+            table th,
+            table td {
+                padding: 8px;
+            }
+
+            .sidebar-menu a span {
+                display: none;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .modal-content {
+                width: 95%;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 18px;
+            }
+
+            .stat-card {
+                padding: 15px;
+            }
+
+            .stat-number {
+                font-size: 24px;
+            }
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin-top: 20px;
+        }
+
+        .simple-chart {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-around;
+            height: 100%;
+            gap: 10px;
+        }
+
+        .chart-bar {
+            flex: 1;
+            background: var(--primary-color);
+            border-radius: 5px 5px 0 0;
+            position: relative;
+            min-height: 20px;
+        }
+
+        .chart-label {
+            position: absolute;
+            bottom: -30px;
+            width: 100%;
+            text-align: center;
+            font-size: 12px;
+        }
+
+        .chart-value {
+            position: absolute;
+            top: -25px;
+            width: 100%;
+            text-align: center;
+            font-weight: bold;
+            font-size: 12px;
+        }
+
+        .shift-assignment-container {
+            padding: 20px 0;
+        }
+
+        .shift-assignment-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .shift-assignment-card {
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            padding: 20px;
+            background: var(--card-bg);
+            transition: all 0.3s ease;
+        }
+
+        .shift-assignment-card:hover {
+            border-color: var(--primary-color);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+        }
+
+        .shift-header {
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 15px;
+            margin-bottom: 15px;
+        }
+
+        .shift-header h3 {
+            margin: 0 0 5px 0;
+            color: var(--primary-color);
+            font-size: 18px;
+        }
+
+        .employees-checklist {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            margin-bottom: 8px;
+            border-radius: 5px;
+            background: var(--border-color);
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .checkbox-item:hover {
+            background: rgba(37, 99, 235, 0.1);
+        }
+
+        .checkbox-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            margin-right: 12px;
+            cursor: pointer;
+            accent-color: var(--primary-color);
+        }
+
+        .checkbox-item label {
+            flex: 1;
+            margin: 0;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .checkbox-item .role-badge {
+            font-size: 11px;
+            color: #6b7280;
+            margin-left: 10px;
+        }
+
+        .work-assignment-form {
+            background: var(--border-color);
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .work-employee-selector {
+            margin-top: 20px;
+            padding: 20px;
+            background: var(--border-color);
+            border-radius: 8px;
+        }
+
+        .work-employee-selector h4 {
+            margin-bottom: 15px;
+            color: var(--primary-color);
+        }
+
+        .selected-employees {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .selected-emp-tag {
+            background: var(--primary-color);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .selected-emp-tag .remove-btn {
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+            font-size: 16px;
+            padding: 0;
+            width: auto;
+        }
+
+        .selected-emp-tag .remove-btn:hover {
+            opacity: 0.7;
+        }
+
+        .alert {
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+            border-left: 4px solid;
+        }
+
+        .alert.success {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success-color);
+            border-color: var(--success-color);
+        }
+
+        .alert.warning {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning-color);
+            border-color: var(--warning-color);
+        }
+
+        .alert.danger {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger-color);
+            border-color: var(--danger-color);
+        }
+    </style>
+</head>
+<body>
+    <!-- LOGIN PAGE -->
+    <div id="loginPage" class="page active">
+        <div class="login-container">
+            <div class="login-box">
+                <h1>🏪 Shop Manager</h1>
+                <p>Shift & Task Management System</p>
+                <form onsubmit="handleLogin(event)">
+                    <div class="form-group">
+                        <label for="username">Username</label>
+                        <input type="text" id="username" placeholder="Enter your username" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <input type="password" id="password" placeholder="Enter your password" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="role">Login As</label>
+                        <select id="role" required>
+                            <option value="admin">Admin</option>
+                            <option value="manager">Manager</option>
+                            <option value="employee">Employee</option>
+                        </select>
+                    </div>
+                    <button type="submit">Login</button>
+                </form>
+                <p style="text-align: center; margin-top: 20px; font-size: 12px; color: #999;">
+                    Demo: Use any username/password
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN APPLICATION -->
+    <div id="mainApp" class="main-container" style="display: none;">
+        <!-- SIDEBAR -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h2>🏪 Shop Manager</h2>
+                <p id="currentUser" style="font-size: 12px; margin-top: 10px;"></p>
+            </div>
+            <ul class="sidebar-menu">
+                <li><a class="menu-link active" onclick="switchPage('dashboard')">📊 Dashboard</a></li>
+                <li><a class="menu-link" onclick="switchPage('employees')">👥 Employees</a></li>
+                <li><a class="menu-link" onclick="switchPage('tasks')">✅ Tasks</a></li>
+                <li><a class="menu-link" onclick="switchPage('shifts')">🕐 Shifts</a></li>
+                <li><a class="menu-link" onclick="switchPage('reports')">📈 Reports</a></li>
+                <li><a class="menu-link" onclick="handleLogout()" style="color: #ffcccc; margin-top: 30px; border-top: 1px solid rgba(255,255,255,0.2); padding-top: 15px;">🚪 Logout</a></li>
+            </ul>
+        </div>
+
+        <!-- HEADER -->
+        <div class="header">
+            <h1 id="pageTitle">Dashboard</h1>
+            <div class="header-right">
+                <div class="user-info">
+                    <div class="user-avatar" id="userInitial">A</div>
+                    <div>
+                        <div style="font-weight: 600;" id="headerUsername">Admin</div>
+                        <div style="font-size: 12px; color: #6b7280;" id="headerRole">Administrator</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CONTENT -->
+        <div class="content">
+            <!-- DASHBOARD PAGE -->
+            <div id="dashboard" class="page active">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h3>Total Employees</h3>
+                        <div class="stat-number" id="totalEmployees">0</div>
+                    </div>
+                    <div class="stat-card warning">
+                        <h3>Active Shifts Today</h3>
+                        <div class="stat-number" id="activeShifts">0</div>
+                    </div>
+                    <div class="stat-card success">
+                        <h3>Tasks Completed</h3>
+                        <div class="stat-number" id="completedTasks">0</div>
+                    </div>
+                    <div class="stat-card danger">
+                        <h3>Pending Tasks</h3>
+                        <div class="stat-number" id="pendingTasks">0</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">📊 Task Completion Status</div>
+                    <div class="simple-chart">
+                        <div class="chart-bar" style="height: 70%;">
+                            <div class="chart-value">70%</div>
+                            <div class="chart-label">Completed</div>
+                        </div>
+                        <div class="chart-bar" style="height: 20%;">
+                            <div class="chart-value">20%</div>
+                            <div class="chart-label">In Progress</div>
+                        </div>
+                        <div class="chart-bar" style="height: 10%;">
+                            <div class="chart-value">10%</div>
+                            <div class="chart-label">Pending</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">📅 Today's Shifts</div>
+                    <div class="shift-grid">
+                        <div class="shift-card">
+                            <h4>☀️ Morning (6 AM - 2 PM)</h4>
+                            <p id="morningCount">0 employees assigned</p>
+                        </div>
+                        <div class="shift-card">
+                            <h4>🌤️ Afternoon (2 PM - 10 PM)</h4>
+                            <p id="afternoonCount">0 employees assigned</p>
+                        </div>
+                        <div class="shift-card">
+                            <h4>🌙 Evening (10 PM - 6 AM)</h4>
+                            <p id="eveningCount">0 employees assigned</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">⚡ Recent Activities</div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Activity</th>
+                                    <th>Employee</th>
+                                    <th>Time</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Activity log will be populated here -->
+                                <tr>
+                                    <td>System Initialized</td>
+                                    <td>System</td>
+                                    <td>Just now</td>
+                                    <td><span class="badge primary">Initialized</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- EMPLOYEES PAGE -->
+            <div id="employees" class="page">
+                <div class="card">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <div class="card-header" style="margin: 0; flex: 1;">👥 Employee Management</div>
+                        <button onclick="openModal('addEmployeeModal')" style="width: auto; padding: 10px 20px;">➕ Add Employee</button>
+                    </div>
+
+                    <div class="search-filter">
+                        <input type="text" id="employeeSearch" placeholder="Search by name or contact..." onkeyup="filterEmployees()">
+                        <select id="roleFilter" onchange="filterEmployees()">
+                            <option value="">All Roles</option>
+                            <option value="Cashier">Cashier</option>
+                            <option value="Stocker">Stocker</option>
+                            <option value="Cleaner">Cleaner</option>
+                            <option value="Manager">Manager</option>
+                        </select>
+                    </div>
+
+                    <div class="table-container">
+                        <table id="employeeTable">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Contact</th>
+                                    <th>Role</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="employeeTableBody">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TASKS PAGE -->
+            <div id="tasks" class="page">
+                <div class="card">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <div class="card-header" style="margin: 0; flex: 1;">✅ Task Management</div>
+                        <button onclick="openModal('addTaskModal')" style="width: auto; padding: 10px 20px;">➕ Create Task</button>
+                    </div>
+
+                    <div class="search-filter">
+                        <input type="text" id="taskSearch" placeholder="Search tasks..." onkeyup="filterTasks()">
+                        <select id="statusFilter" onchange="filterTasks()">
+                            <option value="">All Status</option>
+                            <option value="Pending">Pending</option>
+                            <option value="In Progress">In Progress</option>
+                            <option value="Completed">Completed</option>
+                        </select>
+                    </div>
+
+                    <div class="table-container">
+                        <table id="taskTable">
+                            <thead>
+                                <tr>
+                                    <th>Task Name</th>
+                                    <th>Assigned To</th>
+                                    <th>Priority</th>
+                                    <th>Status</th>
+                                    <th>Deadline</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="taskTableBody">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SHIFTS PAGE -->
+            <div id="shifts" class="page">
+                <!-- SHIFT ASSIGNMENT SECTION -->
+                <div class="card">
+                    <div class="card-header">🕐 Assign Shifts to Employees</div>
+                    
+                    <div class="shift-assignment-container">
+                        <div class="form-group" style="margin-bottom: 30px;">
+                            <label for="assignShiftDate" style="font-weight: 600; font-size: 16px;">📅 Select Date</label>
+                            <input type="date" id="assignShiftDate" onchange="updateShiftAssignment()">
+                        </div>
+
+                        <!-- SHIFT CARDS WITH CHECKBOXES -->
+                        <div class="shift-assignment-grid">
+                            <!-- Morning Shift -->
+                            <div class="shift-assignment-card">
+                                <div class="shift-header">
+                                    <h3>☀️ Morning Shift</h3>
+                                    <p style="font-size: 12px; color: #6b7280;">6:00 AM - 2:00 PM</p>
+                                </div>
+                                <div class="employees-checklist" id="morningEmployees">
+                                </div>
+                                <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid var(--border-color);">
+                                    <p style="font-size: 12px; color: #6b7280;">Selected: <strong id="morningCount">0</strong> employees</p>
+                                </div>
+                            </div>
+
+                            <!-- Afternoon Shift -->
+                            <div class="shift-assignment-card">
+                                <div class="shift-header">
+                                    <h3>🌤️ Afternoon Shift</h3>
+                                    <p style="font-size: 12px; color: #6b7280;">2:00 PM - 10:00 PM</p>
+                                </div>
+                                <div class="employees-checklist" id="afternoonEmployees">
+                                </div>
+                                <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid var(--border-color);">
+                                    <p style="font-size: 12px; color: #6b7280;">Selected: <strong id="afternoonCount">0</strong> employees</p>
+                                </div>
+                            </div>
+
+                            <!-- Evening Shift -->
+                            <div class="shift-assignment-card">
+                                <div class="shift-header">
+                                    <h3>🌙 Evening Shift</h3>
+                                    <p style="font-size: 12px; color: #6b7280;">10:00 PM - 6:00 AM</p>
+                                </div>
+                                <div class="employees-checklist" id="eveningEmployees">
+                                </div>
+                                <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid var(--border-color);">
+                                    <p style="font-size: 12px; color: #6b7280;">Selected: <strong id="eveningCount">0</strong> employees</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="margin-top: 30px; text-align: center;">
+                            <button onclick="saveShiftAssignments()" class="success" style="padding: 12px 30px; width: auto;">💾 Save Shift Assignments</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- WORK ASSIGNMENT SECTION -->
+                <div class="card" style="margin-top: 30px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <div class="card-header" style="margin: 0; flex: 1;">✨ Create & Assign Work</div>
+                        <button onclick="openModal('createWorkModal')" style="width: auto; padding: 10px 20px;">➕ Create Work</button>
+                    </div>
+
+                    <div class="table-container">
+                        <table id="workTable">
+                            <thead>
+                                <tr>
+                                    <th>Work Name</th>
+                                    <th>Description</th>
+                                    <th>Priority</th>
+                                    <th>Assigned Employees</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="workTableBody">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- SCHEDULE VIEW TABLE -->
+                <div class="card" style="margin-top: 30px;">
+                    <div class="card-header">📅 Shift Schedule Overview</div>
+                    <div class="table-container">
+                        <table id="shiftTable">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Shift Type</th>
+                                    <th>Employee</th>
+                                    <th>Check-in Time</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="shiftTableBody">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- REPORTS PAGE -->
+            <div id="reports" class="page">
+                <div class="card">
+                    <div class="card-header">📈 Performance Reports</div>
+
+                    <div style="margin-bottom: 30px;">
+                        <h3 style="color: var(--primary-color); margin-bottom: 15px;">Attendance Tracking</h3>
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Employee</th>
+                                        <th>Shifts Worked</th>
+                                        <th>Days Present</th>
+                                        <th>Attendance %</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>Employee 1</td>
+                                        <td>--</td>
+                                        <td>--</td>
+                                        <td><span class="badge success">--%</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Employee 2</td>
+                                        <td>--</td>
+                                        <td>--</td>
+                                        <td><span class="badge success">--%</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Employee 3</td>
+                                        <td>--</td>
+                                        <td>--</td>
+                                        <td><span class="badge warning">--%</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div style="margin-bottom: 30px;">
+                        <h3 style="color: var(--primary-color); margin-bottom: 15px;">Task Completion Report</h3>
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Employee</th>
+                                        <th>Tasks Assigned</th>
+                                        <th>Completed</th>
+                                        <th>Completion Rate</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>Employee 1</td>
+                                        <td>--</td>
+                                        <td>--</td>
+                                        <td><span class="badge success">--%</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Employee 2</td>
+                                        <td>--</td>
+                                        <td>--</td>
+                                        <td><span class="badge success">--%</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Employee 3</td>
+                                        <td>18</td>
+                                        <td>16</td>
+                                        <td><span class="badge warning">89%</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h3 style="color: var(--primary-color); margin-bottom: 15px;">Shift Coverage Report</h3>
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Morning</th>
+                                        <th>Afternoon</th>
+                                        <th>Evening</th>
+                                        <th>Coverage Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>Jan 20, 2026</td>
+                                        <td>3/3 ✓</td>
+                                        <td>2/3</td>
+                                        <td>3/3 ✓</td>
+                                        <td><span class="badge warning">Partial</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Jan 21, 2026</td>
+                                        <td>3/3 ✓</td>
+                                        <td>3/3 ✓</td>
+                                        <td>3/3 ✓</td>
+                                        <td><span class="badge success">Full</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 30px;">
+                        <button onclick="exportToCSV()" style="width: auto; padding: 10px 20px; margin-right: 10px;">📥 Export as CSV</button>
+                        <button onclick="printReport()" style="width: auto; padding: 10px 20px;">🖨️ Print Report</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODALS -->
+
+    <!-- Add Employee Modal -->
+    <div id="addEmployeeModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Add New Employee</h2>
+                <button class="close-btn" onclick="closeModal('addEmployeeModal')">&times;</button>
+            </div>
+            <form onsubmit="addEmployee(event)">
+                <div class="form-group">
+                    <label for="empName">Full Name</label>
+                    <input type="text" id="empName" required>
+                </div>
+                <div class="form-group">
+                    <label for="empContact">Contact Number</label>
+                    <input type="text" id="empContact" placeholder="e.g., +1-555-0123" required>
+                </div>
+                <div class="form-group">
+                    <label for="empEmail">Email Address</label>
+                    <input type="email" id="empEmail" required>
+                </div>
+                <div class="form-group">
+                    <label for="empRole">Role</label>
+                    <select id="empRole" required>
+                        <option value="">Select a role</option>
+                        <option value="Cashier">Cashier</option>
+                        <option value="Stocker">Stocker</option>
+                        <option value="Cleaner">Cleaner</option>
+                        <option value="Manager">Manager</option>
+                    </select>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="success">Add Employee</button>
+                    <button type="button" class="secondary" onclick="closeModal('addEmployeeModal')">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Task Modal -->
+    <div id="addTaskModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Create New Task</h2>
+                <button class="close-btn" onclick="closeModal('addTaskModal')">&times;</button>
+            </div>
+            <form onsubmit="addTask(event)">
+                <div class="form-group">
+                    <label for="taskName">Task Name</label>
+                    <input type="text" id="taskName" required>
+                </div>
+                <div class="form-group">
+                    <label for="taskDesc">Description</label>
+                    <textarea id="taskDesc" rows="3"></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="taskEmployee">Assign to Employee</label>
+                        <select id="taskEmployee" required>
+                            <option value="">Select employee</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="taskPriority">Priority</label>
+                        <select id="taskPriority" required>
+                            <option value="Low">Low</option>
+                            <option value="Medium" selected>Medium</option>
+                            <option value="High">High</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="taskDeadline">Deadline</label>
+                    <input type="datetime-local" id="taskDeadline" required>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="success">Create Task</button>
+                    <button type="button" class="secondary" onclick="closeModal('addTaskModal')">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Shift Modal -->
+    <div id="addShiftModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Assign Shift</h2>
+                <button class="close-btn" onclick="closeModal('addShiftModal')">&times;</button>
+            </div>
+            <form onsubmit="addShift(event)">
+                <div class="form-group">
+                    <label for="shiftEmployee">Select Employee</label>
+                    <select id="shiftEmployee" required>
+                        <option value="">Select employee</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="shiftDateInput">Date</label>
+                    <input type="date" id="shiftDateInput" required>
+                </div>
+                <div class="form-group">
+                    <label for="shiftType">Shift Type</label>
+                    <select id="shiftType" required>
+                        <option value="">Select shift</option>
+                        <option value="Morning">Morning (6 AM - 2 PM)</option>
+                        <option value="Afternoon">Afternoon (2 PM - 10 PM)</option>
+                        <option value="Evening">Evening (10 PM - 6 AM)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="shiftCheckIn">Check-in Time</label>
+                    <input type="time" id="shiftCheckIn" required>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="success">Assign Shift</button>
+                    <button type="button" class="secondary" onclick="closeModal('addShiftModal')">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Create Work Modal -->
+    <div id="createWorkModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>✨ Create & Assign Work</h2>
+                <button class="close-btn" onclick="closeModal('createWorkModal')">&times;</button>
+            </div>
+            <form onsubmit="createWork(event)">
+                <div class="form-group">
+                    <label for="workName">Work Name</label>
+                    <input type="text" id="workName" placeholder="e.g., Stock Shelves, Clean Store" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="workDesc">Description</label>
+                    <textarea id="workDesc" rows="3" placeholder="Describe the work in detail..."></textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="workPriority">Priority Level</label>
+                        <select id="workPriority" required>
+                            <option value="Low">🟢 Low</option>
+                            <option value="Medium" selected>🟡 Medium</option>
+                            <option value="High">🔴 High</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="workDeadline">Deadline</label>
+                        <input type="datetime-local" id="workDeadline" required>
+                    </div>
+                </div>
+
+                <div class="work-employee-selector">
+                    <h4>👥 Assign Employees to This Work</h4>
+                    <p style="font-size: 13px; color: #6b7280; margin-bottom: 15px;">Select one or more employees</p>
+                    
+                    <div id="workEmployeeList" style="max-height: 300px; overflow-y: auto;">
+                    </div>
+
+                    <div class="selected-employees" id="selectedWorkEmployees">
+                    </div>
+                </div>
+
+                <div class="form-actions" style="margin-top: 25px;">
+                    <button type="submit" class="success">✅ Create Work</button>
+                    <button type="button" class="secondary" onclick="closeModal('createWorkModal')">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Data Storage
+    <script src="navigation.js"></script>
+    <script>
+        let employees = JSON.parse(localStorage.getItem('employees')) || [];
+        let tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+        let shifts = JSON.parse(localStorage.getItem('shifts')) || [];
+        let currentUser = null;
+
+        // Initialize with data from database or fallback to defaults
+        async function initializeSampleData() {
+            if (employees.length === 0) {
+                // Try to load from database
+                const dbEmployees = await fetchAllEmployees();
+                if (dbEmployees && dbEmployees.length > 0) {
+                    employees = dbEmployees.map((emp, index) => ({
+                        id: index + 1,
+                        name: emp.username,
+                        contact: emp.mobile || 'N/A',
+                        email: emp.email || 'N/A',
+                        role: emp.role || 'Employee',
+                        status: 'Active'
+                    }));
+                } else {
+                    // Fallback to basic default data
+                    employees = [
+                        { id: 1, name: 'Employee 1', contact: '+1-555-0001', email: 'emp1@company.com', role: 'Employee', status: 'Active' },
+                        { id: 2, name: 'Employee 2', contact: '+1-555-0002', email: 'emp2@company.com', role: 'Employee', status: 'Active' },
+                        { id: 3, name: 'Employee 3', contact: '+1-555-0003', email: 'emp3@company.com', role: 'Employee', status: 'Active' }
+                    ];
+                }
+                localStorage.setItem('employees', JSON.stringify(employees));
+            }
+            if (tasks.length === 0) {
+                tasks = [
+                    { id: 1, name: 'Task 1', description: 'Sample task', assignedTo: employees[0]?.name || 'Unassigned', priority: 'High', status: 'In Progress', deadline: '2026-01-22' },
+                    { id: 2, name: 'Task 2', description: 'Sample task', assignedTo: employees[1]?.name || 'Unassigned', priority: 'Medium', status: 'Pending', deadline: '2026-01-21' },
+                    { id: 3, name: 'Task 3', description: 'Sample task', assignedTo: employees[2]?.name || 'Unassigned', priority: 'High', status: 'Completed', deadline: '2026-01-20' }
+                ];
+                localStorage.setItem('tasks', JSON.stringify(tasks));
+            }
+            if (shifts.length === 0) {
+                shifts = [
+                    { id: 1, employee: employees[0]?.name || 'Employee 1', date: '2026-01-21', type: 'Morning', checkIn: '06:00', status: 'Confirmed' },
+                    { id: 2, employee: employees[1]?.name || 'Employee 2', date: '2026-01-21', type: 'Afternoon', checkIn: '14:00', status: 'Confirmed' },
+                    { id: 3, employee: employees[2]?.name || 'Employee 3', date: '2026-01-21', type: 'Evening', checkIn: '22:00', status: 'Pending' }
+                ];
+                localStorage.setItem('shifts', JSON.stringify(shifts));
+            }
+        }
+
+        // Login
+        function handleLogin(event) {
+            event.preventDefault();
+            const username = document.getElementById('username').value;
+            const role = document.getElementById('role').value;
+            
+            currentUser = {
+                username: username,
+                role: role,
+                initial: username.charAt(0).toUpperCase()
+            };
+
+            localStorage.setItem('currentUser', JSON.stringify(currentUser));
+            
+            document.getElementById('loginPage').style.display = 'none';
+            document.getElementById('mainApp').style.display = 'flex';
+            
+            updateUserInfo();
+            initializeSampleData();
+            updateDashboard();
+            displayEmployees();
+            displayTasks();
+            displayShifts();
+            populateDropdowns();
+        }
+
+        // Logout
+        function handleLogout() {
+            if (confirm('Are you sure you want to logout?')) {
+                currentUser = null;
+                localStorage.removeItem('currentUser');
+                document.getElementById('loginPage').style.display = 'block';
+                document.getElementById('mainApp').style.display = 'none';
+                document.getElementById('username').value = '';
+                document.getElementById('password').value = '';
+            }
+        }
+
+        // Update user info in header
+        function updateUserInfo() {
+            document.getElementById('currentUser').textContent = currentUser.username;
+            document.getElementById('userInitial').textContent = currentUser.initial;
+            document.getElementById('headerUsername').textContent = currentUser.username;
+            document.getElementById('headerRole').textContent = currentUser.role.charAt(0).toUpperCase() + currentUser.role.slice(1);
+        }
+
+        // Switch Pages
+        function switchPage(pageId) {
+            const pages = document.querySelectorAll('.page');
+            pages.forEach(p => p.classList.remove('active'));
+            
+            const menuLinks = document.querySelectorAll('.menu-link');
+            menuLinks.forEach(link => link.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            document.getElementById(pageId).classList.add('active');
+            
+            const pageTitles = {
+                'dashboard': '📊 Dashboard',
+                'employees': '👥 Employee Management',
+                'tasks': '✅ Task Management',
+                'shifts': '🕐 Shift Scheduler',
+                'reports': '📈 Reports'
+            };
+            document.getElementById('pageTitle').textContent = pageTitles[pageId];
+        }
+
+        // Update Dashboard
+        function updateDashboard() {
+            document.getElementById('totalEmployees').textContent = employees.length;
+            document.getElementById('completedTasks').textContent = tasks.filter(t => t.status === 'Completed').length;
+            document.getElementById('pendingTasks').textContent = tasks.filter(t => t.status === 'Pending').length;
+            
+            const todayShifts = shifts.filter(s => s.date === new Date().toISOString().split('T')[0]);
+            document.getElementById('activeShifts').textContent = todayShifts.length;
+            
+            document.getElementById('morningCount').textContent = todayShifts.filter(s => s.type === 'Morning').length + ' employees assigned';
+            document.getElementById('afternoonCount').textContent = todayShifts.filter(s => s.type === 'Afternoon').length + ' employees assigned';
+            document.getElementById('eveningCount').textContent = todayShifts.filter(s => s.type === 'Evening').length + ' employees assigned';
+        }
+
+        // EMPLOYEES
+        function addEmployee(event) {
+            event.preventDefault();
+            
+            const newEmployee = {
+                id: Date.now(),
+                name: document.getElementById('empName').value,
+                contact: document.getElementById('empContact').value,
+                email: document.getElementById('empEmail').value,
+                role: document.getElementById('empRole').value,
+                status: 'Active'
+            };
+
+            employees.push(newEmployee);
+            localStorage.setItem('employees', JSON.stringify(employees));
+            
+            displayEmployees();
+            populateDropdowns();
+            closeModal('addEmployeeModal');
+            showAlert('Employee added successfully!', 'success');
+            event.target.reset();
+        }
+
+        function displayEmployees() {
+            const tbody = document.getElementById('employeeTableBody');
+            tbody.innerHTML = employees.map(emp => `
+                <tr>
+                    <td><strong>${emp.name}</strong></td>
+                    <td>${emp.contact}</td>
+                    <td>${emp.role}</td>
+                    <td><span class="badge success">${emp.status}</span></td>
+                    <td>
+                        <button class="small danger" onclick="deleteEmployee(${emp.id})">Delete</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function filterEmployees() {
+            const searchTerm = document.getElementById('employeeSearch').value.toLowerCase();
+            const roleFilter = document.getElementById('roleFilter').value;
+            
+            const filtered = employees.filter(emp => 
+                (emp.name.toLowerCase().includes(searchTerm) || emp.contact.includes(searchTerm)) &&
+                (!roleFilter || emp.role === roleFilter)
+            );
+
+            const tbody = document.getElementById('employeeTableBody');
+            tbody.innerHTML = filtered.map(emp => `
+                <tr>
+                    <td><strong>${emp.name}</strong></td>
+                    <td>${emp.contact}</td>
+                    <td>${emp.role}</td>
+                    <td><span class="badge success">${emp.status}</span></td>
+                    <td>
+                        <button class="small danger" onclick="deleteEmployee(${emp.id})">Delete</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function deleteEmployee(id) {
+            if (confirm('Are you sure you want to delete this employee?')) {
+                employees = employees.filter(e => e.id !== id);
+                localStorage.setItem('employees', JSON.stringify(employees));
+                displayEmployees();
+                showAlert('Employee deleted!', 'success');
+            }
+        }
+
+        // TASKS
+        function addTask(event) {
+            event.preventDefault();
+            
+            const newTask = {
+                id: Date.now(),
+                name: document.getElementById('taskName').value,
+                description: document.getElementById('taskDesc').value,
+                assignedTo: document.getElementById('taskEmployee').value,
+                priority: document.getElementById('taskPriority').value,
+                status: 'Pending',
+                deadline: document.getElementById('taskDeadline').value
+            };
+
+            tasks.push(newTask);
+            localStorage.setItem('tasks', JSON.stringify(tasks));
+            
+            displayTasks();
+            updateDashboard();
+            closeModal('addTaskModal');
+            showAlert('Task created successfully!', 'success');
+            event.target.reset();
+        }
+
+        function displayTasks() {
+            const tbody = document.getElementById('taskTableBody');
+            tbody.innerHTML = tasks.map(task => `
+                <tr>
+                    <td><strong>${task.name}</strong></td>
+                    <td>${task.assignedTo}</td>
+                    <td>
+                        <span class="badge ${task.priority === 'High' ? 'danger' : task.priority === 'Medium' ? 'warning' : 'primary'}">
+                            ${task.priority}
+                        </span>
+                    </td>
+                    <td>
+                        <select onchange="updateTaskStatus(${task.id}, this.value)" style="padding: 5px; border-radius: 5px; border: 1px solid var(--border-color);">
+                            <option value="Pending" ${task.status === 'Pending' ? 'selected' : ''}>Pending</option>
+                            <option value="In Progress" ${task.status === 'In Progress' ? 'selected' : ''}>In Progress</option>
+                            <option value="Completed" ${task.status === 'Completed' ? 'selected' : ''}>Completed</option>
+                        </select>
+                    </td>
+                    <td>${new Date(task.deadline).toLocaleDateString()}</td>
+                    <td>
+                        <button class="small danger" onclick="deleteTask(${task.id})">Delete</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function filterTasks() {
+            const searchTerm = document.getElementById('taskSearch').value.toLowerCase();
+            const statusFilter = document.getElementById('statusFilter').value;
+            
+            const filtered = tasks.filter(task => 
+                task.name.toLowerCase().includes(searchTerm) &&
+                (!statusFilter || task.status === statusFilter)
+            );
+
+            const tbody = document.getElementById('taskTableBody');
+            tbody.innerHTML = filtered.map(task => `
+                <tr>
+                    <td><strong>${task.name}</strong></td>
+                    <td>${task.assignedTo}</td>
+                    <td>
+                        <span class="badge ${task.priority === 'High' ? 'danger' : task.priority === 'Medium' ? 'warning' : 'primary'}">
+                            ${task.priority}
+                        </span>
+                    </td>
+                    <td>
+                        <select onchange="updateTaskStatus(${task.id}, this.value)" style="padding: 5px; border-radius: 5px; border: 1px solid var(--border-color);">
+                            <option value="Pending" ${task.status === 'Pending' ? 'selected' : ''}>Pending</option>
+                            <option value="In Progress" ${task.status === 'In Progress' ? 'selected' : ''}>In Progress</option>
+                            <option value="Completed" ${task.status === 'Completed' ? 'selected' : ''}>Completed</option>
+                        </select>
+                    </td>
+                    <td>${new Date(task.deadline).toLocaleDateString()}</td>
+                    <td>
+                        <button class="small danger" onclick="deleteTask(${task.id})">Delete</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function updateTaskStatus(id, newStatus) {
+            const task = tasks.find(t => t.id === id);
+            if (task) {
+                task.status = newStatus;
+                localStorage.setItem('tasks', JSON.stringify(tasks));
+                updateDashboard();
+            }
+        }
+
+        function deleteTask(id) {
+            if (confirm('Are you sure you want to delete this task?')) {
+                tasks = tasks.filter(t => t.id !== id);
+                localStorage.setItem('tasks', JSON.stringify(tasks));
+                displayTasks();
+                updateDashboard();
+                showAlert('Task deleted!', 'success');
+            }
+        }
+
+        // SHIFTS
+        function addShift(event) {
+            event.preventDefault();
+            
+            const newShift = {
+                id: Date.now(),
+                employee: document.getElementById('shiftEmployee').value,
+                date: document.getElementById('shiftDateInput').value,
+                type: document.getElementById('shiftType').value,
+                checkIn: document.getElementById('shiftCheckIn').value,
+                status: 'Pending'
+            };
+
+            shifts.push(newShift);
+            localStorage.setItem('shifts', JSON.stringify(shifts));
+            
+            displayShifts();
+            updateDashboard();
+            closeModal('addShiftModal');
+            showAlert('Shift assigned successfully!', 'success');
+            event.target.reset();
+        }
+
+        function displayShifts() {
+            displayShiftGrid();
+            displayShiftTable();
+        }
+
+        function displayShiftGrid() {
+            const grid = document.getElementById('shiftGrid');
+            const shiftTypes = ['Morning', 'Afternoon', 'Evening'];
+            
+            grid.innerHTML = shiftTypes.map(type => {
+                const typeShifts = shifts.filter(s => s.type === type);
+                return `
+                    <div class="shift-card">
+                        <h4>${type === 'Morning' ? '☀️' : type === 'Afternoon' ? '🌤️' : '🌙'} ${type}</h4>
+                        <p>${typeShifts.length} employees assigned</p>
+                        <div class="assigned-employees">
+                            ${typeShifts.map(s => `<span class="employee-tag">${s.employee}</span>`).join('')}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function displayShiftTable() {
+            const tbody = document.getElementById('shiftTableBody');
+            tbody.innerHTML = shifts.map(shift => `
+                <tr>
+                    <td>${shift.date}</td>
+                    <td>${shift.type}</td>
+                    <td><strong>${shift.employee}</strong></td>
+                    <td>${shift.checkIn}</td>
+                    <td>
+                        <select onchange="updateShiftStatus(${shift.id}, this.value)" style="padding: 5px; border-radius: 5px; border: 1px solid var(--border-color);">
+                            <option value="Pending" ${shift.status === 'Pending' ? 'selected' : ''}>Pending</option>
+                            <option value="Confirmed" ${shift.status === 'Confirmed' ? 'selected' : ''}>Confirmed</option>
+                            <option value="Completed" ${shift.status === 'Completed' ? 'selected' : ''}>Completed</option>
+                        </select>
+                    </td>
+                    <td>
+                        <button class="small danger" onclick="deleteShift(${shift.id})">Delete</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function filterShifts() {
+            const dateFilter = document.getElementById('shiftDate').value;
+            const typeFilter = document.getElementById('shiftTypeFilter').value;
+            
+            // Filter logic would go here
+            displayShifts();
+        }
+
+        function updateShiftStatus(id, newStatus) {
+            const shift = shifts.find(s => s.id === id);
+            if (shift) {
+                shift.status = newStatus;
+                localStorage.setItem('shifts', JSON.stringify(shifts));
+            }
+        }
+
+        function deleteShift(id) {
+            if (confirm('Are you sure you want to delete this shift?')) {
+                shifts = shifts.filter(s => s.id !== id);
+                localStorage.setItem('shifts', JSON.stringify(shifts));
+                displayShifts();
+                updateDashboard();
+                showAlert('Shift deleted!', 'success');
+            }
+        }
+
+        // DROPDOWNS
+        function populateDropdowns() {
+            const taskEmpSelect = document.getElementById('taskEmployee');
+            const shiftEmpSelect = document.getElementById('shiftEmployee');
+            
+            const options = employees.map(e => `<option value="${e.name}">${e.name}</option>`).join('');
+            taskEmpSelect.innerHTML = '<option value="">Select employee</option>' + options;
+            shiftEmpSelect.innerHTML = '<option value="">Select employee</option>' + options;
+        }
+
+        // MODALS
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.add('show');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('show');
+        }
+
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.classList.remove('show');
+            }
+        }
+
+        // THEME TOGGLE
+        function toggleTheme() {
+            document.body.classList.toggle('dark-mode');
+            localStorage.setItem('theme', document.body.classList.contains('dark-mode') ? 'dark' : 'light');
+        }
+
+        // ALERTS
+        function showAlert(message, type) {
+            const alert = document.createElement('div');
+            alert.className = `alert ${type}`;
+            alert.textContent = message;
+            document.querySelector('.content').insertBefore(alert, document.querySelector('.content').firstChild);
+            setTimeout(() => alert.remove(), 3000);
+        }
+
+        // EXPORT & PRINT
+        function exportToCSV() {
+            let csv = 'Employee,Contact,Role\n';
+            employees.forEach(e => {
+                csv += `${e.name},${e.contact},${e.role}\n`;
+            });
+            
+            const link = document.createElement('a');
+            link.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+            link.download = 'employees_report.csv';
+            link.click();
+            showAlert('Report exported as CSV!', 'success');
+        }
+
+        function printReport() {
+            window.print();
+        }
+
+        // Load theme preference
+        if (localStorage.getItem('theme') === 'dark') {
+            document.body.classList.add('dark-mode');
+        }
+
+        // Check if user is logged in
+        const savedUser = localStorage.getItem('currentUser');
+        if (savedUser) {
+            currentUser = JSON.parse(savedUser);
+            document.getElementById('loginPage').style.display = 'none';
+            document.getElementById('mainApp').style.display = 'flex';
+            updateUserInfo();
+            initializeSampleData();
+            updateDashboard();
+            displayEmployees();
+            displayTasks();
+            displayShifts();
+            populateDropdowns();
+        }
+    </script>
+</body>
+</html>
